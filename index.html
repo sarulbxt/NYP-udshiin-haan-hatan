@@ -35,6 +35,16 @@ button{cursor:pointer}
 
 <style>
 .logo{position:relative;display:block;width:clamp(150px,24vw,220px);height:auto;margin:28px auto 0}
+.side{position:absolute;z-index:1;bottom:22px;height:clamp(220px,22vw,320px);width:auto;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.side.l{left:max(2.5vw,12px)}.side.r{right:max(2.5vw,12px)}
+@media(max-width:900px){.side{top:14px;bottom:auto;height:100px}.side.l{left:6px}.side.r{right:6px}}
+.wave{transform-box:view-box;transform-origin:141px 140px;animation:wave 1.5s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-20deg)}}
+.lt{animation:lt 2.6s ease-in-out infinite both}
+@keyframes lt{0%,100%{opacity:.28}45%,60%{opacity:1;filter:drop-shadow(0 0 5px #fff3c4)}}
+.chase{animation:chase 1.1s linear infinite}@keyframes chase{to{stroke-dashoffset:-16}}
+.star{transform-box:fill-box;transform-origin:center;animation:star 2.6s ease-in-out infinite}
+@keyframes star{50%{transform:scale(1.14);filter:drop-shadow(0 0 9px #f6d987)}}
 .hero{position:relative;overflow:hidden;text-align:center;background:radial-gradient(120% 80% at 50% 0%,#1a5a42 0%,var(--bg) 70%);padding-top:0}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .art{position:relative;display:block;width:min(560px,100%);margin:0 auto;height:auto}
@@ -50,6 +60,55 @@ button{cursor:pointer}
 </style>
 <header class="band hero">
   <canvas id="snow" aria-hidden="true"></canvas>
+  <svg class="side l" viewBox="0 0 200 270" aria-hidden="true">
+    <defs><linearGradient id="sr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4b5c"/><stop offset="1" stop-color="#9e1428"/></linearGradient>
+    <linearGradient id="sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b47a3c"/><stop offset="1" stop-color="#6e4520"/></linearGradient></defs>
+    <ellipse cx="100" cy="262" rx="78" ry="7" fill="#000" opacity=".3"/>
+    <path d="M14 140Q2 210 36 236Q84 252 92 206Q98 150 58 120Z" fill="url(#sk)"/>
+    <path d="M50 124Q60 112 70 122" fill="none" stroke="#e2b54a" stroke-width="4" stroke-linecap="round"/>
+    <rect x="62" y="226" width="34" height="32" rx="9" fill="#1d1d1d"/><rect x="104" y="226" width="34" height="32" rx="9" fill="#1d1d1d"/>
+    <path d="M55 132Q48 200 56 236L144 236Q152 200 145 132Q100 108 55 132Z" fill="url(#sr)"/>
+    <path d="M100 118Q146 120 145 132Q152 200 144 236L120 236Q128 180 100 118Z" fill="#000" opacity=".12"/>
+    <rect x="50" y="222" width="100" height="17" rx="8.5" fill="#fbf7ef"/>
+    <rect x="93" y="134" width="14" height="92" fill="#fbf7ef"/>
+    <rect x="53" y="182" width="94" height="14" fill="#1d1d1d"/>
+    <rect x="87" y="178" width="26" height="22" rx="3" fill="none" stroke="#e2b54a" stroke-width="4"/>
+    <path d="M60 140Q36 166 44 196" fill="none" stroke="url(#sr)" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="45" cy="200" r="11" fill="#11734a"/>
+    <g class="wave">
+    <path d="M141 140Q168 124 170 94" fill="none" stroke="url(#sr)" stroke-width="22" stroke-linecap="round"/>
+    <rect x="156" y="96" width="28" height="9" rx="4.5" fill="#fbf7ef"/>
+    <circle cx="170" cy="86" r="11" fill="#11734a"/>
+    </g>
+    <circle cx="100" cy="104" r="27" fill="#f2c7a2"/>
+    <circle cx="86" cy="110" r="6" fill="#f09a8c" opacity=".6"/><circle cx="114" cy="110" r="6" fill="#f09a8c" opacity=".6"/>
+    <path d="M68 102Q64 144 100 156Q136 144 132 102Q120 120 100 118Q80 120 68 102Z" fill="#fbf7ef"/>
+    <ellipse cx="91" cy="114" rx="10" ry="5" fill="#fbf7ef"/><ellipse cx="109" cy="114" rx="10" ry="5" fill="#fbf7ef"/>
+    <circle cx="100" cy="107" r="5.5" fill="#e8897b"/>
+    <circle cx="90" cy="98" r="3" fill="#2a1a12"/><circle cx="110" cy="98" r="3" fill="#2a1a12"/>
+    <path d="M84 91Q90 88 95 91M105 91Q110 88 116 91" fill="none" stroke="#fbf7ef" stroke-width="3" stroke-linecap="round"/>
+    <path d="M72 88Q76 50 110 42Q142 38 154 70L144 76Q136 58 120 60Q128 74 129 88Z" fill="url(#sr)"/>
+    <circle cx="150" cy="76" r="11" fill="#fbf7ef"/>
+    <rect x="68" y="80" width="64" height="15" rx="7.5" fill="#fbf7ef"/>
+  </svg>
+  <svg class="side r" viewBox="0 0 200 290" aria-hidden="true">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4cc17e"/><stop offset=".55" stop-color="#2b8f5a"/><stop offset="1" stop-color="#16573a"/></linearGradient></defs>
+    <ellipse cx="100" cy="280" rx="88" ry="8" fill="#000" opacity=".3"/>
+    <rect x="88" y="242" width="24" height="30" fill="#6b4423"/>
+    <path d="M18 250L100 150L182 250Q100 266 18 250Z" fill="url(#tg)"/>
+    <path d="M34 194L100 96L166 194Q100 208 34 194Z" fill="url(#tg)"/>
+    <path d="M52 134L100 48L148 134Q100 146 52 134Z" fill="url(#tg)"/>
+    <g class="chase" fill="none" stroke="#f6d987" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round">
+      <path d="M62 120Q100 138 136 112"/><path d="M48 178Q100 200 154 168"/><path d="M32 234Q100 258 170 228"/>
+    </g>
+    <circle class="lt" style="animation-delay:0.00s" cx="80" cy="110" r="6" fill="#d23045"/><circle class="lt" style="animation-delay:0.18s" cx="120" cy="124" r="6" fill="#e2b54a"/><circle class="lt" style="animation-delay:0.36s" cx="100" cy="86" r="5" fill="#fbf7ef"/>
+    <circle class="lt" style="animation-delay:0.54s" cx="64" cy="176" r="7" fill="#e2b54a"/><circle class="lt" style="animation-delay:0.72s" cx="104" cy="186" r="7" fill="#d23045"/><circle class="lt" style="animation-delay:0.90s" cx="140" cy="170" r="6" fill="#fbf7ef"/><circle class="lt" style="animation-delay:1.08s" cx="86" cy="150" r="5" fill="#fbf7ef"/>
+    <circle class="lt" style="animation-delay:1.26s" cx="44" cy="236" r="7" fill="#d23045"/><circle class="lt" style="animation-delay:1.44s" cx="84" cy="244" r="7" fill="#fbf7ef"/><circle class="lt" style="animation-delay:1.62s" cx="126" cy="240" r="8" fill="#e2b54a"/><circle class="lt" style="animation-delay:1.80s" cx="160" cy="226" r="7" fill="#d23045"/><circle class="lt" style="animation-delay:1.98s" cx="110" cy="214" r="5" fill="#e2b54a"/>
+    <path class="star" d="M100 18L107 35L125 36L111 47L116 65L100 55L84 65L89 47L75 36L93 35Z" fill="#f6d987" stroke="#e2b54a" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="22" y="246" width="44" height="32" rx="3" fill="#d23045"/><rect x="40" y="246" width="8" height="32" fill="#f6d987"/><rect x="22" y="258" width="44" height="7" fill="#f6d987"/>
+    <path d="M44 246Q34 234 40 232Q46 232 44 246Q52 232 56 236Q56 242 44 246" fill="none" stroke="#f6d987" stroke-width="3"/>
+    <rect x="132" y="254" width="40" height="24" rx="3" fill="#e2b54a"/><rect x="148" y="254" width="8" height="24" fill="#d23045"/><rect x="132" y="262" width="40" height="6" fill="#d23045"/>
+  </svg>
   <img class="logo" src="logo.png" alt="Master Түншлэл">
   <svg class="art" viewBox="0 0 560 250" role="img" aria-label="Хааны титэм ба хатны титэм">
     <defs>

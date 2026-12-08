@@ -456,6 +456,9 @@ $('#cats').addEventListener('click',e=>{
   if(editMode)return openEd(c);
   if(!settings.open)return toast('Санал хураалт хаагдсан байна');
   if(myVote&&!changing)return toast('Та санал өгсөн байна. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу');
+  if(!changing&&pick[c.g]&&pick[c.g]!==c.id){
+    const g=c.g;return ask('Сонголтоо өөрчлөх үү?',cfRow(CATS[g],pick[g],c.id),'Тийм, өөрчлөх',()=>{pick[g]=c.id;dirty=true;renderVote();renderBar();toast('Сонголт өөрчлөгдлөө')});
+  }
   pick[c.g]=pick[c.g]===c.id?null:c.id;dirty=true;renderVote();renderBar();
 });
 async function submit(){
@@ -468,21 +471,20 @@ async function submit(){
   }catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
   busy=false;renderAll();
 }
-function openConfirm(){
-  const row=(label,oldId,newId)=>{const o=byId(oldId)?.n||'сонгоогүй',n=byId(newId)?.n||'сонгоогүй';
-    return `<div class="cfr"><span>${label}</span>${oldId===newId?`<b>${esc(n)}</b> (өөрчлөгдөхгүй)`:`<s>${esc(o)}</s> → <b>${esc(n)}</b>`}</div>`};
-  $('#cfBody').innerHTML=row(CATS.king,myVote.k,pick.king)+row(CATS.queen,myVote.q,pick.queen);
-  $('#cf').hidden=false;$('#cfYes').focus();
-}
+function cfRow(label,oldId,newId){const o=byId(oldId)?.n||'сонгоогүй',n=byId(newId)?.n||'сонгоогүй';
+  return `<div class="cfr"><span>${label}</span>${oldId===newId?`<b>${esc(n)}</b> (өөрчлөгдөхгүй)`:`<s>${esc(o)}</s> → <b>${esc(n)}</b>`}</div>`}
+let cfAction=null;
+function ask(title,html,yes,fn){$('#cfT').textContent=title;$('#cfBody').innerHTML=html;$('#cfYes').textContent=yes;cfAction=fn;$('#cf').hidden=false;$('#cfYes').focus()}
+function openConfirm(){ask('Саналаа өөрчлөх үү?',cfRow(CATS.king,myVote.k,pick.king)+cfRow(CATS.queen,myVote.q,pick.queen),'Тийм, өөрчлөх',submit)}
 $('#send').addEventListener('click',()=>{
   if(changing)return openConfirm();
   if(myVote){changing=true;dirty=false;renderAll();toast('Шинэ сонголтоо хийнэ үү');return}
   submit();
 });
 $('#cancelChg').addEventListener('click',()=>{changing=false;dirty=false;if(myVote)pick={king:myVote.k,queen:myVote.q};renderAll()});
-$('#cfNo').addEventListener('click',()=>{$('#cf').hidden=true});
+$('#cfNo').addEventListener('click',()=>{$('#cf').hidden=true;cfAction=null});
 $('#cf').addEventListener('click',e=>{if(e.target.id==='cf')$('#cf').hidden=true});
-$('#cfYes').addEventListener('click',()=>{$('#cf').hidden=true;submit()});
+$('#cfYes').addEventListener('click',()=>{$('#cf').hidden=true;const f=cfAction;cfAction=null;if(f)f()});
 
 /* ---- admin ---- */
 async function adminDo(action,x,ok){try{const r=await admin(action,x);if(ok)toast(ok);lastJson='';await load();return r}catch(e){toast(e.status===401?'Нууц үг буруу байна':'Алдаа гарлаа. Дахин оролдоно уу.');throw e}}

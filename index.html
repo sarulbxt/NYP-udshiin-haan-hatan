@@ -263,11 +263,27 @@ button{cursor:pointer}
 <div class="bar" id="bar">
   <div class="wrap">
     <div class="ch"><span>Хаан: <b id="bK">сонгоогүй</b></span><span>Хатан: <b id="bQ">сонгоогүй</b></span></div>
+    <button class="btn" id="cancelChg" hidden>Болих</button>
     <button class="btn pri" id="send">Санал илгээх</button>
     <p class="ms" id="bMsg">Хаан, хатан тус бүрээс нэг хүн сонгоно. Нэг утсаар нэг санал. Хаагдах хүртэл саналаа өөрчилж болно.</p>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+
+<style>
+.cfb{display:grid;gap:10px;margin:4px 0}
+.cfr{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cfr span{display:block;font-size:13px;color:var(--mute)}
+.cfr s{color:var(--mute)}
+.cfr b{color:var(--gold2)}
+</style>
+<div class="ov" id="cf" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cfT">
+    <h3 id="cfT">Саналаа өөрчлөх үү?</h3>
+    <div class="cfb" id="cfBody"></div>
+    <div class="acts"><span class="sp"></span><button type="button" class="btn" id="cfNo">Болих</button><button type="button" class="btn pri" id="cfYes">Тийм, өөрчлөх</button></div>
+  </div>
+</div>
 
 <div class="ov" id="ed" hidden>
   <form class="dlg" id="edf">
@@ -335,7 +351,7 @@ const admin=(action,x={})=>api('/api/admin',{action,...x});
 
 let loaded=false,failed=false,isAdmin=false;
 let cands=[],settings={open:true,reveal:false},voters=0,results=null,myVote=null;
-let pick={king:null,queen:null},dirty=false,filter='all',q='',editMode=false,busy=false;
+let pick={king:null,queen:null},dirty=false,changing=false,filter='all',q='',editMode=false,busy=false;
 let ed=null,delArm=false,resetArm=false;
 
 const PID=/^[a-f0-9-]{36}$/;
@@ -363,13 +379,16 @@ function renderVote(){
     return `<div class="cat"><h2>${CATS[g]} <small>${list.length} нэр дэвшигч</small></h2><div class="grid">${body}</div></div>`;
   }).join('');
 }
+function changed(){return !!myVote&&(pick.king!==myVote.k||pick.queen!==myVote.q)}
 function renderBar(){
   $('#bK').textContent=byId(pick.king)?.n||'сонгоогүй';
   $('#bQ').textContent=byId(pick.queen)?.n||'сонгоогүй';
-  const b=$('#send');
-  b.disabled=busy||!loaded||!settings.open||(!pick.king&&!pick.queen)||(myVote&&!dirty);
-  b.textContent=myVote?(dirty?'Саналаа шинэчлэх':'Санал илгээгдсэн'):'Санал илгээх';
-  $('#bMsg').textContent=!settings.open?'Санал хураалт хаагдсан байна.':myVote&&!dirty?'Таны санал бүртгэгдсэн. Өөрчлөх бол өөр хүн сонгоод дахин илгээнэ үү.':'Хаан, хатан тус бүрээс нэг хүн сонгоно. Нэг утсаар нэг санал. Хаагдах хүртэл саналаа өөрчилж болно.';
+  const b=$('#send'),none=!pick.king&&!pick.queen;
+  $('#cancelChg').hidden=!changing;
+  if(changing){b.textContent='Хадгалах';b.disabled=busy||!settings.open||none||!changed()}
+  else if(myVote){b.textContent='Саналаа өөрчлөх';b.disabled=busy||!settings.open}
+  else{b.textContent='Санал илгээх';b.disabled=busy||!loaded||!settings.open||none}
+  $('#bMsg').textContent=!settings.open?'Санал хураалт хаагдсан байна.':changing?'Шинэ сонголтоо хийгээд «Хадгалах» дарна уу. Өөрчлөхгүй бол «Болих».':myVote?'Таны санал бүртгэгдсэн. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу.':'Хаан, хатан тус бүрээс нэг хүн сонгоно. Нэг утсаар нэг санал.';
 }
 function rank(g){
   const r=results?.[g]||{counts:{},n:0};
@@ -410,7 +429,9 @@ async function load(){
     cands=(j.candidates||[]).map(clean);settings=j.settings||settings;voters=j.voters||0;results=j.results||null;myVote=j.myVote;
     if(adminPw&&!j.admin){adminPw='';store.del('vote-admin');editMode=false}
     isAdmin=!!j.admin;
-    if(myVote&&!dirty)pick={king:myVote.k,queen:myVote.q};
+    if(!myVote)changing=false;
+    if(!settings.open)changing=false;
+    if(myVote&&!dirty&&!changing)pick={king:myVote.k,queen:myVote.q};
     for(const g of ['king','queen'])if(pick[g]&&!byId(pick[g]))pick[g]=null;
     loaded=true;renderAll();
   }catch(e){failed=true;renderPill()}
@@ -432,14 +453,34 @@ $('#cats').addEventListener('click',e=>{
   const b=e.target.closest('.card');if(!b)return;const c=byId(b.dataset.id);if(!c)return;
   if(editMode)return openEd(c);
   if(!settings.open)return toast('Санал хураалт хаагдсан байна');
+  if(myVote&&!changing)return toast('Та санал өгсөн байна. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу');
   pick[c.g]=pick[c.g]===c.id?null:c.id;dirty=true;renderVote();renderBar();
 });
-$('#send').addEventListener('click',async()=>{
-  busy=true;renderBar();
-  try{await api('/api/vote',{k:pick.king||null,q:pick.queen||null});dirty=false;myVote={k:pick.king,q:pick.queen};toast('Таны санал бүртгэгдлээ. Шинэ оны мэнд хүргэе!');lastJson='';await load()}
-  catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
-  busy=false;renderBar();
+async function submit(){
+  const wasChange=!!myVote;busy=true;renderBar();
+  try{
+    await api('/api/vote',{k:pick.king||null,q:pick.queen||null});
+    dirty=false;changing=false;myVote={k:pick.king,q:pick.queen};
+    toast(wasChange?'Таны санал шинэчлэгдлээ. Шинэ оны мэнд хүргэе!':'Таны санал бүртгэгдлээ. Шинэ оны мэнд хүргэе!');
+    lastJson='';await load();
+  }catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
+  busy=false;renderAll();
+}
+function openConfirm(){
+  const row=(label,oldId,newId)=>{const o=byId(oldId)?.n||'сонгоогүй',n=byId(newId)?.n||'сонгоогүй';
+    return `<div class="cfr"><span>${label}</span>${oldId===newId?`<b>${esc(n)}</b> (өөрчлөгдөхгүй)`:`<s>${esc(o)}</s> → <b>${esc(n)}</b>`}</div>`};
+  $('#cfBody').innerHTML=row(CATS.king,myVote.k,pick.king)+row(CATS.queen,myVote.q,pick.queen);
+  $('#cf').hidden=false;$('#cfYes').focus();
+}
+$('#send').addEventListener('click',()=>{
+  if(changing)return openConfirm();
+  if(myVote){changing=true;dirty=false;renderAll();toast('Шинэ сонголтоо хийнэ үү');return}
+  submit();
 });
+$('#cancelChg').addEventListener('click',()=>{changing=false;dirty=false;if(myVote)pick={king:myVote.k,queen:myVote.q};renderAll()});
+$('#cfNo').addEventListener('click',()=>{$('#cf').hidden=true});
+$('#cf').addEventListener('click',e=>{if(e.target.id==='cf')$('#cf').hidden=true});
+$('#cfYes').addEventListener('click',()=>{$('#cf').hidden=true;submit()});
 
 /* ---- admin ---- */
 async function adminDo(action,x,ok){try{const r=await admin(action,x);if(ok)toast(ok);lastJson='';await load();return r}catch(e){toast(e.status===401?'Нууц үг буруу байна':'Алдаа гарлаа. Дахин оролдоно уу.');throw e}}
@@ -450,7 +491,7 @@ $('#aAdd').addEventListener('click',()=>openEd(null));
 $('#aReset').addEventListener('click',async()=>{
   if(!resetArm){resetArm=true;renderAdmin();setTimeout(()=>{resetArm=false;renderAdmin()},4000);return}
   resetArm=false;renderAdmin();
-  try{await adminDo('reset',{},'Бүх санал тэглэгдлээ');pick={king:null,queen:null};dirty=false;renderAll()}catch{}
+  try{await adminDo('reset',{},'Бүх санал тэглэгдлээ');pick={king:null,queen:null};dirty=false;changing=false;renderAll()}catch{}
 });
 $('#aOut').addEventListener('click',()=>{adminPw='';store.del('vote-admin');isAdmin=false;editMode=false;lastJson='';load();renderAll()});
 
@@ -491,7 +532,7 @@ function openEd(c){
 function closeEd(){$('#ed').hidden=true;ed=null}
 $('#edX').addEventListener('click',closeEd);
 $('#ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(ed)closeEd();$('#login').hidden=true}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(ed)closeEd();$('#login').hidden=true;$('#cf').hidden=true}});
 $('#edRm').addEventListener('click',()=>{ed.p='';edPhoto()});
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.84))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
 $('#edFile').addEventListener('change',async e=>{

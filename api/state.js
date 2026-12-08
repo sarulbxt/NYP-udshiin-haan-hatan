@@ -6,13 +6,14 @@ export default handler(async (req, res) => {
   const admin = isAdmin(req);
   const dev = deviceId(req);
   const mine = dev && votes[dev];
+  const t = tally(candidates, votes);
   const out = {
     candidates,
     settings,
     admin,
-    voters: Object.keys(votes).length,
+    voters: t.voters, // people whose vote counts toward a current nominee
     myVote: mine ? { k: mine.k || null, q: mine.q || null } : null,
   };
-  if (settings.reveal || admin) out.results = tally(candidates, votes);
+  if (settings.reveal || admin) out.results = { king: t.king, queen: t.queen };
   res.status(200).json(out);
 });

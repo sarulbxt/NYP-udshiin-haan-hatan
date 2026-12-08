@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Үдшийн хаан ба хатан</title>
+<script>{const m="nyp-udshiin-haan-hatan.vercel.app",h=location.hostname;if(h!==m&&/^nyp-udshiin-haan-hatan-.+\.vercel\.app$/.test(h))location.replace("https://"+m+location.pathname+location.search+location.hash)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
 <style>
@@ -284,6 +285,7 @@ button{cursor:pointer}
     <label>Компани<input type="text" id="edC" list="coList"></label>
     <datalist id="coList"><option value="Мастер Түншлэл ХХК"><option value="Мастер Проперти Менежмент ХХК"><option value="Вайд Квинт Трейд"></datalist>
     <div class="seg" role="radiogroup" aria-label="Ангилал"><label><input type="radio" name="g" value="king">Хаан</label><label><input type="radio" name="g" value="queen">Хатан</label></div>
+    <label>Хэний дараа байрлах<select id="edPos"></select></label>
     <div class="acts"><button type="button" class="btn danger" id="edDel">Устгах</button><span class="sp"></span><button type="button" class="btn" id="edX">Болих</button><button class="btn pri" id="edS">Хадгалах</button></div>
   </form>
 </div>
@@ -291,9 +293,10 @@ button{cursor:pointer}
 <style>
 .foot{text-align:center;padding:28px 16px 40px;color:var(--mute);font-size:13px}
 .foot button{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:13px}
+.dlg select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
 .dlg input[type=password]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 </style>
-<footer class="foot">Мастер групп · Шинэ оны үдэшлэг 2027 · <button id="openLogin">Зохион байгуулагч нэвтрэх</button></footer>
+<footer class="foot">Мастер Түншлэл ХХК · Шинэ оны үдэшлэг 2027 · <button id="openLogin">Зохион байгуулагч нэвтрэх</button></footer>
 
 <div class="ov" id="login" hidden>
   <form class="dlg" id="loginF">
@@ -336,7 +339,7 @@ let pick={king:null,queen:null},dirty=false,filter='all',q='',editMode=false,bus
 let ed=null,delArm=false,resetArm=false;
 
 const PID=/^[a-f0-9-]{36}$/;
-const clean=d=>({id:String(d.id||''),n:String(d.n||''),r:String(d.r||''),c:String(d.c||''),g:d.g==='queen'?'queen':'king',o:Number(d.o)||999,p:PID.test(d.p||'')?d.p:''});
+const clean=d=>({id:String(d.id||''),n:String(d.n||''),r:String(d.r||''),c:String(d.c||''),g:d.g==='queen'?'queen':'king',o:Number.isFinite(+d.o)&&d.o!==''&&d.o!=null?+d.o:999,p:PID.test(d.p||'')?d.p:''});
 const photo=c=>c.p?`<img src="/api/photo?id=${encodeURIComponent(c.p)}" alt="${esc(c.n)}" loading="lazy">`:`<span class="mono">${esc(mono(c.n))}</span>`;
 function mono(n){const s=n.split('.').pop().trim();return (s[0]||'?').toUpperCase()}
 const short=c=>(COS.find(x=>x[0]===c)||[0,c])[1];
@@ -433,7 +436,7 @@ $('#cats').addEventListener('click',e=>{
 });
 $('#send').addEventListener('click',async()=>{
   busy=true;renderBar();
-  try{await api('/api/vote',{k:pick.king||null,q:pick.queen||null});dirty=false;myVote={k:pick.king,q:pick.queen};toast('Таны санал бүртгэгдлээ. Баярын мэнд!');lastJson='';await load()}
+  try{await api('/api/vote',{k:pick.king||null,q:pick.queen||null});dirty=false;myVote={k:pick.king,q:pick.queen};toast('Таны санал бүртгэгдлээ. Шинэ оны мэнд хүргэе!');lastJson='';await load()}
   catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
   busy=false;renderBar();
 });
@@ -460,6 +463,22 @@ $('#loginF').addEventListener('submit',async e=>{
   catch(err){adminPw=old;$('#loginMsg').textContent=err.code==='no_password_set'?'Vercel дээр ADMIN_PASSWORD тохируулаагүй байна.':'Нууц үг буруу байна.'}
 });
 
+function others(g){return cands.filter(c=>c.g===g&&c.id!==ed.id).sort((a,b)=>a.o-b.o)}
+function fillPos(keep){
+  const g=document.querySelector('input[name=g]:checked').value,list=others(g),sel=$('#edPos');
+  let cur='first';
+  if(keep&&!ed.isNew&&ed.g===g){const before=list.filter(c=>c.o<ed.o);if(before.length)cur=before[before.length-1].id}
+  else if(list.length)cur=list[list.length-1].id;
+  sel.innerHTML='<option value="first">Хамгийн эхэнд</option>'+list.map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
+  sel.value=cur;
+}
+function posOrder(g){
+  const v=$('#edPos').value,list=others(g);
+  if(v==='first')return list.length?list[0].o-1:1;
+  const i=list.findIndex(c=>c.id===v);if(i<0)return list.length?list[list.length-1].o+1:1;
+  return i+1<list.length?(list[i].o+list[i+1].o)/2:list[i].o+1;
+}
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',()=>{if(ed)fillPos(true)}));
 function edPhoto(){$('#edPh').innerHTML=photo({n:$('#edN').value||'?',p:ed.p});$('#edRm').hidden=!ed.p}
 function openEd(c){
   ed=c?{...c}:{id:'',n:'',r:'',c:'',g:'queen',p:'',isNew:true};
@@ -467,7 +486,7 @@ function openEd(c){
   $('#edN').value=ed.n;$('#edR').value=ed.r;$('#edC').value=ed.c;
   document.querySelector(`input[name=g][value=${ed.g}]`).checked=true;
   $('#edDel').hidden=!!ed.isNew;$('#edDel').textContent='Устгах';$('#edMsg').textContent='';
-  edPhoto();$('#ed').hidden=false;$('#edN').focus();
+  fillPos(true);edPhoto();$('#ed').hidden=false;$('#edN').focus();
 }
 function closeEd(){$('#ed').hidden=true;ed=null}
 $('#edX').addEventListener('click',closeEd);
@@ -484,7 +503,7 @@ $('#edFile').addEventListener('change',async e=>{
 });
 $('#edf').addEventListener('submit',async e=>{
   e.preventDefault();if(!ed)return;
-  const d={id:ed.isNew?'':ed.id,n:$('#edN').value.trim(),r:$('#edR').value.trim(),c:$('#edC').value.trim(),g:document.querySelector('input[name=g]:checked').value,p:ed.p||''};
+  const d={id:ed.isNew?'':ed.id,n:$('#edN').value.trim(),r:$('#edR').value.trim(),c:$('#edC').value.trim(),g:document.querySelector('input[name=g]:checked').value,p:ed.p||''};d.o=posOrder(d.g);
   if(!d.n)return;
   try{await adminDo('save',{candidate:d},'Хадгаллаа');closeEd()}catch{}
 });

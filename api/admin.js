@@ -39,13 +39,15 @@ export default handler(async (req, res) => {
         g: c.g === 'queen' ? 'queen' : 'king',
         p: PHOTO_ID.test(c.p || '') ? c.p : '',
       };
+      const order = Number(c.o);
+      if (c.o !== undefined && c.o !== null && Number.isFinite(order)) item.o = order;
       if (!item.n) return res.status(400).json({ error: 'name' });
       const i = list.findIndex((x) => x.id === item.id);
       if (i >= 0) {
         if (list[i].p && list[i].p !== item.p) await deletePhoto(list[i].p);
         list[i] = { ...list[i], ...item };
       } else {
-        item.o = Math.max(0, ...list.map((x) => Number(x.o) || 0)) + 1;
+        if (item.o === undefined) item.o = Math.max(0, ...list.map((x) => Number(x.o) || 0)) + 1;
         list.push(item);
       }
       await saveCandidates(list);

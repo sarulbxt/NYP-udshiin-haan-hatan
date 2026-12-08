@@ -1,0 +1,8 @@
+{
+  "name": "udshiin-khaan-khatan",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vercel dev" },
+  "dependencies": { "@upstash/redis": "^1.34.0" },
+  "engines": { "node": ">=18" }
+}

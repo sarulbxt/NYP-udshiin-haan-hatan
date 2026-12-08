@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Үдшийн хаан ба хатан</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
+<style>
+/* VOICE: a warm, glittering office New Year party — playful but elegant.
+   IDEA: a gilt-edged holiday ballot card held under falling snow.
+   PICTURE: two gold crowns (king's crown, queen's tiara) hanging under a garland at night.
+   COLOUR and TYPE: pine night #0b2a20, snow #f5f0e6, gold #e2b54a, berry red #d23045; Cormorant Garamond + Manrope.
+   LAYOUT: centred poster hero, tabs, nominee photo grids, sticky ballot bar, podium results. */
+:root{color-scheme:dark;--bg:#0b2a20;--bg2:#103628;--card:#134030;--ink:#f5f0e6;--mute:#b9c8bd;--gold:#e2b54a;--gold2:#f6d987;--red:#d23045;--line:rgba(245,240,230,.14)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font-weight:600}
+.btn.pri{background:var(--gold);color:#241a05;border-color:var(--gold)}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn.danger{border-color:var(--red);color:#ffb3bd}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.logo{position:relative;display:block;width:clamp(150px,24vw,220px);height:auto;margin:28px auto 0}
+.hero{position:relative;overflow:hidden;text-align:center;background:radial-gradient(120% 80% at 50% 0%,#1a5a42 0%,var(--bg) 70%);padding-top:0}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.art{position:relative;display:block;width:min(560px,100%);margin:0 auto;height:auto}
+.hero h1{position:relative;font-size:clamp(40px,7vw,72px);color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--gold2)}
+.hero p{position:relative;max-width:620px;margin:12px auto 0;color:var(--mute)}
+.pill{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:14px;font-weight:600}
+.pill i{width:9px;height:9px;border-radius:50%;background:#5fd38d}
+.pill.off i{background:var(--red)}
+.tabs{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 16px;background:rgba(11,42,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 22px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line)}
+.tabs a[aria-current=page]{background:var(--gold);color:#241a05;border-color:var(--gold)}
+</style>
+<header class="band hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <img class="logo" src="logo.png" alt="Master Түншлэл">
+  <svg class="art" viewBox="0 0 560 250" role="img" aria-label="Хааны титэм ба хатны титэм">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe49b"/><stop offset=".55" stop-color="#e2b54a"/><stop offset="1" stop-color="#9c6d1c"/></linearGradient>
+      <linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+      <radialGradient id="rb" cx=".35" cy=".35"><stop offset="0" stop-color="#ff8a98"/><stop offset="1" stop-color="#a3172b"/></radialGradient>
+      <radialGradient id="gb" cx=".35" cy=".35"><stop offset="0" stop-color="#8ff0b8"/><stop offset="1" stop-color="#11734a"/></radialGradient>
+      <g id="star"><path d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z" fill="#fff6d6"/></g>
+    </defs>
+    <path d="M-10 18 Q140 70 280 30 T570 18" fill="none" stroke="#1f6b4c" stroke-width="14" stroke-linecap="round"/>
+    <path d="M-10 18 Q140 70 280 30 T570 18" fill="none" stroke="#2f8a62" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <line x1="70" y1="48" x2="70" y2="70" stroke="#e2b54a"/><circle cx="70" cy="80" r="10" fill="url(#rb)"/>
+    <line x1="205" y1="44" x2="205" y2="58" stroke="#e2b54a"/><circle cx="205" cy="66" r="8" fill="url(#gb)"/>
+    <line x1="355" y1="36" x2="355" y2="54" stroke="#e2b54a"/><circle cx="355" cy="63" r="9" fill="url(#rb)"/>
+    <line x1="490" y1="24" x2="490" y2="48" stroke="#e2b54a"/><circle cx="490" cy="58" r="10" fill="url(#gb)"/>
+    <ellipse cx="160" cy="232" rx="95" ry="9" fill="#000" opacity=".3"/>
+    <ellipse cx="400" cy="232" rx="95" ry="9" fill="#000" opacity=".3"/>
+    <g>
+      <path d="M85 205 L72 110 L120 152 L160 88 L200 152 L248 110 L235 205Z" fill="url(#g)"/>
+      <path d="M85 205 L72 110 L120 152 L160 88 L200 152 L248 110 L235 205Z" fill="url(#gs)"/>
+      <rect x="80" y="196" width="160" height="30" rx="5" fill="url(#g)"/>
+      <rect x="80" y="196" width="160" height="5" rx="2" fill="#fff3c4" opacity=".7"/>
+      <circle cx="72" cy="106" r="9" fill="url(#rb)"/><circle cx="248" cy="106" r="9" fill="url(#rb)"/>
+      <circle cx="160" cy="80" r="11" fill="url(#gb)"/>
+      <circle cx="120" cy="211" r="6" fill="url(#rb)"/><circle cx="160" cy="211" r="7" fill="url(#gb)"/><circle cx="200" cy="211" r="6" fill="url(#rb)"/>
+    </g>
+    <g>
+      <path d="M318 222 C322 170 352 130 400 96 C448 130 478 170 482 222 Q400 200 318 222Z" fill="url(#g)"/>
+      <path d="M318 222 C322 170 352 130 400 96 C448 130 478 170 482 222 Q400 200 318 222Z" fill="url(#gs)"/>
+      <path d="M340 205 Q400 140 460 205" fill="none" stroke="#fff3c4" stroke-width="3" opacity=".6"/>
+      <circle cx="360" cy="176" r="6" fill="#fff6d6"/><circle cx="440" cy="176" r="6" fill="#fff6d6"/>
+      <circle cx="380" cy="150" r="5" fill="#fff6d6"/><circle cx="420" cy="150" r="5" fill="#fff6d6"/>
+      <path d="M400 104 L414 128 L400 152 L386 128Z" fill="url(#rb)"/>
+      <circle cx="400" cy="86" r="7" fill="#fff6d6"/>
+    </g>
+    <use href="#star" x="40" y="150"/><use href="#star" x="282" y="120"/><use href="#star" x="520" y="140"/><use href="#star" x="300" y="200" transform="scale(1)"/>
+    <text x="160" y="248" text-anchor="middle" fill="#f6d987" font-family="Cormorant Garamond,serif" font-size="20" font-weight="700">Хаан</text>
+    <text x="400" y="248" text-anchor="middle" fill="#f6d987" font-family="Cormorant Garamond,serif" font-size="20" font-weight="700">Хатан</text>
+  </svg>
+  <h1>Үдшийн <em>хаан</em> ба <em>хатан</em></h1>
+  <p>Шинэ оны үдэшлэг 2027 · Мастер Түншлэл, Мастер Проперти Менежмент, Вайд Квинт Трейд. Хамт олноосоо нэг хаан, нэг хатныг сонгоорой.</p>
+  <div class="pill" id="pill"><i></i><span id="pillT">Ачаалж байна…</span></div>
+</header>
+
+<nav class="tabs"><a href="#vote" id="tabV">Санал өгөх</a><a href="#results" id="tabR">Үр дүн</a></nav>
+
+<style>
+.admin{background:#081f17;border-bottom:1px solid var(--line)}
+.admin .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.admin h3{font-size:22px;margin-right:8px}
+.admin .small{flex-basis:100%;margin:4px 0 0}
+</style>
+<section class="band admin" id="admin" hidden style="padding-block:18px">
+  <div class="wrap">
+    <h3>Удирдлага</h3>
+    <button class="btn" id="aOpen"></button>
+    <button class="btn" id="aRev"></button>
+    <button class="btn" id="aEdit">Засах горим</button>
+    <button class="btn" id="aAdd">Нэр нэмэх</button>
+    <button class="btn danger" id="aReset">Саналыг тэглэх</button>
+    <button class="btn" id="aOut">Гарах</button>
+    <p class="small" id="aHint">Засах горимд аль нэг карт дээр дарж зураг оруулах, нэр, албан тушаал, хаан/хатан ангиллыг өөрчилнө. Энэ хэсэг зөвхөн нууц үгээр нэвтэрсэн зохион байгуулагчид харагдана.</p>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:28px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{flex:1 1 200px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);padding:0 18px;font-size:16px}
+.cat{margin-bottom:44px}
+.cat h2{font-size:clamp(32px,4vw,44px);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cat h2 small{font:600 14px Manrope,sans-serif;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,40vw),1fr));gap:14px;margin-top:18px}
+.card{position:relative;text-align:left;padding:0 0 12px;border-radius:16px;border:2px solid transparent;background:var(--card);box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px)}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 4px rgba(226,181,74,.25),0 10px 24px rgba(0,0,0,.35)}
+.ph{position:relative;aspect-ratio:4/5;border-radius:14px 14px 0 0;overflow:hidden;background:linear-gradient(160deg,#1c5a43,#0d3024);display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.mono{font:700 56px "Cormorant Garamond",serif;color:var(--gold2);opacity:.85}
+.ph .noph{position:absolute;bottom:8px;font-size:12px;color:var(--mute)}
+.badge{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#241a05;font-size:13px;font-weight:700}
+.badge svg{width:16px;height:16px}
+.card .nm{padding:10px 12px 0;font-weight:700;font-size:16px;line-height:1.25}
+.card .rl{padding:2px 12px 0;font-size:13px;color:var(--mute);line-height:1.35}
+.card .co{margin:8px 12px 0;display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:rgba(245,240,230,.08);color:var(--mute)}
+.editing .card{border-style:dashed;border-color:var(--line)}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center}
+</style>
+<main>
+<section class="band" id="vote">
+  <div class="wrap">
+    <div class="tools">
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <input class="search" id="q" type="search" placeholder="Нэрээр хайх" aria-label="Нэрээр хайх">
+    </div>
+    <div id="cats"></div>
+  </div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:28px}
+.rbox{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.rbox h2{font-size:clamp(30px,4vw,40px)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;margin:22px 0 18px;text-align:center}
+.pod .p{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod .av{width:clamp(64px,14vw,96px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#1c5a43;display:grid;place-items:center}
+.pod .av img{width:100%;height:100%;object-fit:cover}
+.pod .av .mono{font-size:36px}
+.pod .first .av{width:clamp(84px,18vw,124px);border-width:4px}
+.pod .nm{font-weight:700;font-size:14px;line-height:1.25}
+.pod .vt{font-size:13px;color:var(--mute)}
+.step{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#e2b54a,#9c6d1c);color:#241a05;font:700 26px "Cormorant Garamond",serif;display:grid;place-items:center}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:10px;align-items:center}
+.row .rk{color:var(--mute);font-size:13px;text-align:right}
+.row .bn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tr{height:8px;border-radius:4px;background:rgba(245,240,230,.08);margin-top:4px;overflow:hidden}
+.row .fl{height:100%;border-radius:4px;background:var(--gold);transition:width .6s}
+.row .ct{text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sealed{max-width:560px;margin:0 auto;text-align:center;padding:40px 24px;border-radius:20px;background:var(--bg2);border:1px solid var(--gold)}
+.sealed h2{font-size:clamp(32px,5vw,44px);color:var(--gold2)}
+.sealed .big{font:700 64px "Cormorant Garamond",serif;line-height:1;margin-top:18px}
+.note{margin:0 0 18px;padding:10px 14px;border-radius:12px;background:rgba(210,48,69,.15);border:1px solid rgba(210,48,69,.5);font-size:14px}
+</style>
+<section class="band" id="results" hidden>
+  <div class="wrap" id="resBody"></div>
+</section>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom));background:rgba(8,31,23,.96);backdrop-filter:blur(10px);border-top:1px solid var(--gold)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.bar .ch{flex:1 1 300px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.bar b{color:var(--gold2)}
+.bar .ms{flex-basis:100%;font-size:13px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:20;padding:12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;overflow:auto}
+.dlg{width:min(520px,100%);background:var(--bg2);border:1px solid var(--gold);border-radius:20px;padding:22px;display:grid;gap:12px}
+.dlg h3{font-size:30px}
+.dlg label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.dlg input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.edph{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.edph .ph{border-radius:12px}
+.seg{display:flex;gap:8px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--gold);color:#241a05;border-color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts .sp{flex:1}
+</style>
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="ch"><span>Хаан: <b id="bK">сонгоогүй</b></span><span>Хатан: <b id="bQ">сонгоогүй</b></span></div>
+    <button class="btn pri" id="send">Санал илгээх</button>
+    <p class="ms" id="bMsg">Хаан, хатан тус бүрээс нэг хүн сонгоно. Нэг утсаар нэг санал. Хаагдах хүртэл саналаа өөрчилж болно.</p>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<div class="ov" id="ed" hidden>
+  <form class="dlg" id="edf">
+    <h3 id="edT">Засах</h3>
+    <div class="edph">
+      <div class="ph" id="edPh"></div>
+      <div style="display:grid;gap:8px;justify-items:start">
+        <label class="btn" style="font-weight:600">Зураг сонгох<input type="file" accept="image/*" id="edFile" hidden></label>
+        <button type="button" class="btn" id="edRm">Зураг хасах</button>
+        <span class="small" id="edMsg"></span>
+      </div>
+    </div>
+    <label>Нэр<input type="text" id="edN" required></label>
+    <label>Албан тушаал<input type="text" id="edR"></label>
+    <label>Компани<input type="text" id="edC" list="coList"></label>
+    <datalist id="coList"><option value="Мастер Түншлэл ХХК"><option value="Мастер Проперти Менежмент ХХК"><option value="Вайд Квинт Трейд"></datalist>
+    <div class="seg" role="radiogroup" aria-label="Ангилал"><label><input type="radio" name="g" value="king">Хаан</label><label><input type="radio" name="g" value="queen">Хатан</label></div>
+    <div class="acts"><button type="button" class="btn danger" id="edDel">Устгах</button><span class="sp"></span><button type="button" class="btn" id="edX">Болих</button><button class="btn pri" id="edS">Хадгалах</button></div>
+  </form>
+</div>
+
+<style>
+.foot{text-align:center;padding:28px 16px 40px;color:var(--mute);font-size:13px}
+.foot button{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:13px}
+.dlg input[type=password]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+</style>
+<footer class="foot">Мастер групп · Шинэ оны үдэшлэг 2027 · <button id="openLogin">Зохион байгуулагч нэвтрэх</button></footer>
+
+<div class="ov" id="login" hidden>
+  <form class="dlg" id="loginF">
+    <h3>Зохион байгуулагч</h3>
+    <label>Нууц үг<input type="password" id="pw" autocomplete="current-password" required></label>
+    <span class="small" id="loginMsg"></span>
+    <div class="acts"><span class="sp"></span><button type="button" class="btn" id="loginX">Болих</button><button class="btn pri">Нэвтрэх</button></div>
+  </form>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18 2 7l5 4 5-7 5 7 5-4-1 11z"/></svg>';
+const CATS={king:'Үдшийн хаан',queen:'Үдшийн хатан'};
+const COS=[['all','Бүгд'],['Мастер Түншлэл ХХК','Мастер Түншлэл'],['Мастер Проперти Менежмент ХХК','Мастер Проперти'],['Вайд Квинт Трейд','Вайд Квинт Трейд']];
+
+/* ---- this phone's id (one vote per device) ---- */
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+function cookie(k){const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?m[1]:null}
+let device=store.get('vote-device')||cookie('vote-device');
+if(!device||!/^[A-Za-z0-9-]{16,64}$/.test(device)){device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))}
+store.set('vote-device',device);document.cookie='vote-device='+device+';max-age=31536000;path=/;SameSite=Lax';
+let adminPw=store.get('vote-admin')||'';
+
+async function api(path,body){
+  const h={'x-device':device};if(adminPw)h['x-admin']=encodeURIComponent(adminPw);
+  if(body)h['Content-Type']='application/json';
+  const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  let j={};try{j=await r.json()}catch{}
+  if(!r.ok){const e=new Error(j.error||'http');e.status=r.status;e.code=j.error;throw e}
+  return j;
+}
+const admin=(action,x={})=>api('/api/admin',{action,...x});
+
+let loaded=false,failed=false,isAdmin=false;
+let cands=[],settings={open:true,reveal:false},voters=0,results=null,myVote=null;
+let pick={king:null,queen:null},dirty=false,filter='all',q='',editMode=false,busy=false;
+let ed=null,delArm=false,resetArm=false;
+
+const PID=/^[a-f0-9-]{36}$/;
+const clean=d=>({id:String(d.id||''),n:String(d.n||''),r:String(d.r||''),c:String(d.c||''),g:d.g==='queen'?'queen':'king',o:Number(d.o)||999,p:PID.test(d.p||'')?d.p:''});
+const photo=c=>c.p?`<img src="/api/photo?id=${encodeURIComponent(c.p)}" alt="${esc(c.n)}" loading="lazy">`:`<span class="mono">${esc(mono(c.n))}</span>`;
+function mono(n){const s=n.split('.').pop().trim();return (s[0]||'?').toUpperCase()}
+const short=c=>(COS.find(x=>x[0]===c)||[0,c])[1];
+const byId=id=>cands.find(c=>c.id===id);
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2800)}
+
+function renderPill(){
+  $('#pill').classList.toggle('off',!settings.open||failed);
+  $('#pillT').textContent=failed&&!loaded?'Сервертэй холбогдож чадсангүй':!loaded?'Ачаалж байна…':settings.open?`Санал хураалт нээлттэй · ${voters} хүн санал өгсөн`:`Санал хураалт хаагдсан · ${voters} санал`;
+}
+function renderChips(){$('#chips').innerHTML=COS.map(([v,l])=>`<button class="chip" data-f="${esc(v)}" aria-pressed="${filter===v}">${esc(l)}</button>`).join('')}
+function renderVote(){
+  $('#cats').classList.toggle('editing',editMode);
+  const ql=q.trim().toLowerCase();
+  $('#cats').innerHTML=['king','queen'].map(g=>{
+    const all=cands.filter(c=>c.g===g).sort((a,b)=>a.o-b.o);
+    const list=all.filter(c=>(filter==='all'||c.c===filter)&&(!ql||c.n.toLowerCase().includes(ql)||c.r.toLowerCase().includes(ql)));
+    const body=!loaded?'<div class="empty">Нэр дэвшигчдийг ачаалж байна…</div>':list.length?list.map(c=>{const s=pick[g]===c.id;return `<button class="card${s?' sel':''}" data-id="${esc(c.id)}" aria-pressed="${s}">
+      <div class="ph">${photo(c)}${!c.p&&editMode?'<span class="noph">Зураг оруулах</span>':''}${s?`<span class="badge">${CROWN}Сонгосон</span>`:''}</div>
+      <div class="nm">${esc(c.n)}</div><div class="rl">${esc(c.r)}</div><span class="co">${esc(short(c.c))}</span></button>`}).join(''):'<div class="empty">Энэ шүүлтүүрт тохирох хүн алга.</div>';
+    return `<div class="cat"><h2>${CATS[g]} <small>${all.length} нэр дэвшигч</small></h2><div class="grid">${body}</div></div>`;
+  }).join('');
+}
+function renderBar(){
+  $('#bK').textContent=byId(pick.king)?.n||'сонгоогүй';
+  $('#bQ').textContent=byId(pick.queen)?.n||'сонгоогүй';
+  const b=$('#send');
+  b.disabled=busy||!loaded||!settings.open||(!pick.king&&!pick.queen)||(myVote&&!dirty);
+  b.textContent=myVote?(dirty?'Саналаа шинэчлэх':'Санал илгээгдсэн'):'Санал илгээх';
+  $('#bMsg').textContent=!settings.open?'Санал хураалт хаагдсан байна.':myVote&&!dirty?'Таны санал бүртгэгдсэн. Өөрчлөх бол өөр хүн сонгоод дахин илгээнэ үү.':'Хаан, хатан тус бүрээс нэг хүн сонгоно. Нэг утсаар нэг санал. Хаагдах хүртэл саналаа өөрчилж болно.';
+}
+function rank(g){
+  const r=results?.[g]||{counts:{},n:0};
+  const rows=cands.filter(c=>c.g===g).map(c=>({c,v:r.counts[c.id]||0})).sort((a,b)=>b.v-a.v||a.c.o-b.c.o);
+  let rk=0,prev=-1;rows.forEach((x,i)=>{if(x.v!==prev){rk=i+1;prev=x.v}x.rk=rk});
+  return {rows,n:r.n};
+}
+function renderResults(){
+  const body=$('#resBody');
+  if(!results){
+    body.innerHTML=`<div class="sealed"><h2>Үр дүнг үдэшлэгийн төгсгөлд зарлана</h2><p class="small">Нийт хэдэн хүн санал өгснийг доор харуулж байна. Ялагчдыг зохион байгуулагч нээх үед энд гарна.</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
+  }
+  const note=!settings.reveal?'<p class="note">Үр дүн одоогоор зөвхөн танд харагдаж байна. Бусдад харуулах бол Удирдлага хэсгээс «Үр дүн харуулах» дарна уу.</p>':'';
+  body.innerHTML=note+'<div class="res">'+['king','queen'].map(g=>{
+    const {rows,n}=rank(g),max=Math.max(1,...rows.map(r=>r.v));
+    const top=rows.filter(r=>r.v>0).slice(0,3),order=[top[1],top[0],top[2]],hts=[90,130,64];
+    const pod=top.length?`<div class="pod">${order.map((r,i)=>r?`<div class="p${i===1?' first':''}"><div class="av">${photo(r.c)}</div><div class="nm">${esc(r.c.n)}</div><div class="vt">${r.v} санал</div><div class="step" style="height:${hts[i]}px">${r.rk}</div></div>`:'<div></div>').join('')}</div>`:'<div class="empty" style="margin:20px 0">Одоогоор санал ирээгүй байна.</div>';
+    const list=rows.map(r=>`<div class="row"><span class="rk">${r.rk}</span><div><div class="bn">${esc(r.c.n)}</div><div class="tr"><div class="fl" style="width:${(r.v/max*100).toFixed(1)}%"></div></div></div><span class="ct">${r.v} · ${n?Math.round(r.v/n*100):0}%</span></div>`).join('');
+    return `<div class="rbox"><h2>${CATS[g]}</h2><p class="small" style="margin:4px 0 0">${n} санал</p>${pod}<div class="rows">${list}</div></div>`;
+  }).join('')+'</div>';
+}
+function renderAdmin(){
+  $('#admin').hidden=!isAdmin;$('#openLogin').hidden=isAdmin;if(!isAdmin)return;
+  $('#aOpen').textContent=settings.open?'Санал хураалт хаах':'Санал хураалт нээх';
+  $('#aRev').textContent=settings.reveal?'Үр дүн нуух':'Үр дүн харуулах';
+  $('#aRev').classList.toggle('on',settings.reveal);
+  $('#aEdit').classList.toggle('on',editMode);$('#aEdit').textContent=editMode?'Засах горим: асаалттай':'Засах горим';
+  $('#aReset').textContent=resetArm?'Дахин дарж баталгаажуулна уу':'Саналыг тэглэх';
+}
+function renderAll(){renderPill();renderVote();renderBar();renderResults();renderAdmin()}
+
+/* ---- load + poll ---- */
+let lastJson='';
+async function load(){
+  try{
+    const j=await api('/api/state');failed=false;
+    const sig=JSON.stringify(j);if(sig===lastJson&&loaded)return;lastJson=sig;
+    cands=(j.candidates||[]).map(clean);settings=j.settings||settings;voters=j.voters||0;results=j.results||null;myVote=j.myVote;
+    if(adminPw&&!j.admin){adminPw='';store.del('vote-admin');editMode=false}
+    isAdmin=!!j.admin;
+    if(myVote&&!dirty)pick={king:myVote.k,queen:myVote.q};
+    for(const g of ['king','queen'])if(pick[g]&&!byId(pick[g]))pick[g]=null;
+    loaded=true;renderAll();
+  }catch(e){failed=true;renderPill()}
+}
+setInterval(()=>{if(!document.hidden&&!ed)load()},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+
+function route(){
+  const r=location.hash==='#results';
+  $('#vote').hidden=r;$('#results').hidden=!r;$('#bar').hidden=r;
+  $('#tabV').removeAttribute('aria-current');$('#tabR').removeAttribute('aria-current');
+  (r?$('#tabR'):$('#tabV')).setAttribute('aria-current','page');
+}
+addEventListener('hashchange',route);
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderChips();renderVote()});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderVote()});
+$('#cats').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b)return;const c=byId(b.dataset.id);if(!c)return;
+  if(editMode)return openEd(c);
+  if(!settings.open)return toast('Санал хураалт хаагдсан байна');
+  pick[c.g]=pick[c.g]===c.id?null:c.id;dirty=true;renderVote();renderBar();
+});
+$('#send').addEventListener('click',async()=>{
+  busy=true;renderBar();
+  try{await api('/api/vote',{k:pick.king||null,q:pick.queen||null});dirty=false;myVote={k:pick.king,q:pick.queen};toast('Таны санал бүртгэгдлээ. Баярын мэнд!');lastJson='';await load()}
+  catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
+  busy=false;renderBar();
+});
+
+/* ---- admin ---- */
+async function adminDo(action,x,ok){try{const r=await admin(action,x);if(ok)toast(ok);lastJson='';await load();return r}catch(e){toast(e.status===401?'Нууц үг буруу байна':'Алдаа гарлаа. Дахин оролдоно уу.');throw e}}
+$('#aOpen').addEventListener('click',()=>adminDo('settings',{open:!settings.open}).catch(()=>{}));
+$('#aRev').addEventListener('click',()=>adminDo('settings',{reveal:!settings.reveal}).catch(()=>{}));
+$('#aEdit').addEventListener('click',()=>{editMode=!editMode;renderAdmin();renderVote();if(editMode)toast('Карт дээр дарж засна уу')});
+$('#aAdd').addEventListener('click',()=>openEd(null));
+$('#aReset').addEventListener('click',async()=>{
+  if(!resetArm){resetArm=true;renderAdmin();setTimeout(()=>{resetArm=false;renderAdmin()},4000);return}
+  resetArm=false;renderAdmin();
+  try{await adminDo('reset',{},'Бүх санал тэглэгдлээ');pick={king:null,queen:null};dirty=false;renderAll()}catch{}
+});
+$('#aOut').addEventListener('click',()=>{adminPw='';store.del('vote-admin');isAdmin=false;editMode=false;lastJson='';load();renderAll()});
+
+$('#openLogin').addEventListener('click',()=>{$('#login').hidden=false;$('#loginMsg').textContent='';$('#pw').value='';$('#pw').focus()});
+$('#loginX').addEventListener('click',()=>$('#login').hidden=true);
+$('#loginF').addEventListener('submit',async e=>{
+  e.preventDefault();const pw=$('#pw').value;if(!pw)return;
+  const old=adminPw;adminPw=pw;
+  try{await admin('login');store.set('vote-admin',pw);$('#login').hidden=true;toast('Нэвтэрлээ');lastJson='';await load()}
+  catch(err){adminPw=old;$('#loginMsg').textContent=err.code==='no_password_set'?'Vercel дээр ADMIN_PASSWORD тохируулаагүй байна.':'Нууц үг буруу байна.'}
+});
+
+function edPhoto(){$('#edPh').innerHTML=photo({n:$('#edN').value||'?',p:ed.p});$('#edRm').hidden=!ed.p}
+function openEd(c){
+  ed=c?{...c}:{id:'',n:'',r:'',c:'',g:'queen',p:'',isNew:true};
+  delArm=false;$('#edT').textContent=ed.isNew?'Шинэ нэр дэвшигч':'Засах';
+  $('#edN').value=ed.n;$('#edR').value=ed.r;$('#edC').value=ed.c;
+  document.querySelector(`input[name=g][value=${ed.g}]`).checked=true;
+  $('#edDel').hidden=!!ed.isNew;$('#edDel').textContent='Устгах';$('#edMsg').textContent='';
+  edPhoto();$('#ed').hidden=false;$('#edN').focus();
+}
+function closeEd(){$('#ed').hidden=true;ed=null}
+$('#edX').addEventListener('click',closeEd);
+$('#ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(ed)closeEd();$('#login').hidden=true}});
+$('#edRm').addEventListener('click',()=>{ed.p='';edPhoto()});
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.84))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
+$('#edFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!ed)return;
+  $('#edMsg').textContent='Зураг хуулж байна…';$('#edS').disabled=true;
+  try{let d=await shrink(f,800);if(d.length>850000)d=await shrink(f,560);const r=await admin('upload',{data:d});if(ed){ed.p=r.id;edPhoto()}$('#edMsg').textContent='Зураг бэлэн. Хадгалах дарна уу.'}
+  catch{$('#edMsg').textContent='Зураг хуулж чадсангүй. Өөр зураг сонгоно уу.'}
+  $('#edS').disabled=false;
+});
+$('#edf').addEventListener('submit',async e=>{
+  e.preventDefault();if(!ed)return;
+  const d={id:ed.isNew?'':ed.id,n:$('#edN').value.trim(),r:$('#edR').value.trim(),c:$('#edC').value.trim(),g:document.querySelector('input[name=g]:checked').value,p:ed.p||''};
+  if(!d.n)return;
+  try{await adminDo('save',{candidate:d},'Хадгаллаа');closeEd()}catch{}
+});
+$('#edDel').addEventListener('click',async()=>{
+  if(!delArm){delArm=true;$('#edDel').textContent='Дахин дарж устгана';return}
+  try{await adminDo('delete',{id:ed.id},'Устгалаа');closeEd()}catch{}
+});
+
+renderChips();route();renderAll();load();
+
+/* snow */
+const cv=$('#snow'),cx=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let fl=[];
+function size(){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;fl=Array.from({length:Math.round(r.width/9)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*2.2+.8)*devicePixelRatio,s:Math.random()*.6+.3,w:Math.random()*6}))}
+function draw(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.8)';for(const f of fl){cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();if(!rm){f.y+=f.s*devicePixelRatio;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}}}if(!rm)requestAnimationFrame(draw)}
+const ro=new ResizeObserver(()=>{size();if(rm)draw()});ro.observe(cv);size();draw();
+}
+</script>
+</body>
+</html>

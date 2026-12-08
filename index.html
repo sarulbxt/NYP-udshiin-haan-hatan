@@ -274,7 +274,6 @@ button{cursor:pointer}
 .cfb{display:grid;gap:10px;margin:4px 0}
 .cfr{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .cfr span{display:block;font-size:13px;color:var(--mute)}
-.cfr s{color:var(--mute)}
 .cfr b{color:var(--gold2)}
 </style>
 <div class="ov" id="cf" hidden>
@@ -472,7 +471,7 @@ async function submit(){
   busy=false;renderAll();
 }
 function cfRow(label,oldId,newId){const o=byId(oldId)?.n||'сонгоогүй',n=byId(newId)?.n||'сонгоогүй';
-  return `<div class="cfr"><span>${label}</span>${oldId===newId?`<b>${esc(n)}</b> (өөрчлөгдөхгүй)`:`<s>${esc(o)}</s> → <b>${esc(n)}</b>`}</div>`}
+  return `<div class="cfr"><span>${label}</span>${oldId===newId?`<b>${esc(n)}</b> (өөрчлөгдөхгүй)`:`${esc(o)} → <b>${esc(n)}</b>`}</div>`}
 let cfAction=null;
 function ask(title,html,yes,fn){$('#cfT').textContent=title;$('#cfBody').innerHTML=html;$('#cfYes').textContent=yes;cfAction=fn;$('#cf').hidden=false;$('#cfYes').focus()}
 function openConfirm(){ask('Саналаа өөрчлөх үү?',cfRow(CATS.king,myVote.k,pick.king)+cfRow(CATS.queen,myVote.q,pick.queen),'Тийм, өөрчлөх',submit)}

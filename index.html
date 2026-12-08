@@ -315,7 +315,7 @@ button{cursor:pointer}
 
 <div class="ov" id="login" hidden>
   <form class="dlg" id="loginF">
-    <h3>Зохион байгуулагч</h3>
+    <h3>Админ эрхээр нэвтрэх</h3>
     <label>Нууц үг<input type="password" id="pw" autocomplete="current-password" required></label>
     <span class="small" id="loginMsg"></span>
     <div class="acts"><span class="sp"></span><button type="button" class="btn" id="loginX">Болих</button><button class="btn pri">Нэвтрэх</button></div>
@@ -352,6 +352,9 @@ let loaded=false,failed=false,isAdmin=false;
 let cands=[],settings={open:true,reveal:false},voters=0,results=null,myVote=null;
 let pick={king:null,queen:null},dirty=false,changing=false,filter='all',q='',editMode=false,busy=false;
 let ed=null,delArm=false,resetArm=false;
+/* remember unsent picks and change-mode across refreshes */
+try{const d=JSON.parse(store.get('vote-draft')||'null');if(d&&d.pick){pick={king:typeof d.pick.king==='string'?d.pick.king:null,queen:typeof d.pick.queen==='string'?d.pick.queen:null};changing=!!d.changing;dirty=!!(pick.king||pick.queen)}}catch{}
+function saveDraft(){store.set('vote-draft',JSON.stringify({pick,changing}))}
 
 const PID=/^[a-f0-9-]{36}$/;
 const clean=d=>({id:String(d.id||''),n:String(d.n||''),r:String(d.r||''),c:String(d.c||''),g:d.g==='queen'?'queen':'king',o:Number.isFinite(+d.o)&&d.o!==''&&d.o!=null?+d.o:999,p:PID.test(d.p||'')?d.p:''});
@@ -380,6 +383,7 @@ function renderVote(){
 }
 function changed(){return !!myVote&&(pick.king!==myVote.k||pick.queen!==myVote.q)}
 function renderBar(){
+  if(loaded)saveDraft();
   $('#bK').textContent=byId(pick.king)?.n||'сонгоогүй';
   $('#bQ').textContent=byId(pick.queen)?.n||'сонгоогүй';
   const b=$('#send'),none=!pick.king&&!pick.queen;
@@ -432,7 +436,7 @@ async function load(){
     isAdmin=!!j.admin;
     if(!myVote)changing=false;
     if(!settings.open)changing=false;
-    if(myVote&&!dirty&&!changing)pick={king:myVote.k,queen:myVote.q};
+    if(myVote&&!changing)pick={king:myVote.k,queen:myVote.q};
     for(const g of ['king','queen'])if(pick[g]&&!byId(pick[g]))pick[g]=null;
     loaded=true;renderAll();
   }catch(e){failed=true;renderPill()}
@@ -453,6 +457,7 @@ $('#q').addEventListener('input',e=>{q=e.target.value;renderVote()});
 $('#cats').addEventListener('click',e=>{
   const b=e.target.closest('.card');if(!b)return;const c=byId(b.dataset.id);if(!c)return;
   if(editMode)return openEd(c);
+  if(!loaded)return toast('Ачаалж байна…');
   if(!settings.open)return toast('Санал хураалт хаагдсан байна');
   if(myVote&&!changing)return toast('Та санал өгсөн байна. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу');
   if(!changing&&pick[c.g]&&pick[c.g]!==c.id){

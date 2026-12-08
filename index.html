@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Үдшийн хаан ба хатан</title>
+<title>Мастер Хаан &amp; Хатан</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2a20">
 <script>{const m="nyp-udshiin-haan-hatan.vercel.app",h=location.hostname;if(h!==m&&/^nyp-udshiin-haan-hatan-.+\.vercel\.app$/.test(h))location.replace("https://"+m+location.pathname+location.search+location.hash)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
@@ -57,6 +61,9 @@ button{cursor:pointer}
 .pill.off i{background:var(--red)}
 .tabs{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 16px;background:rgba(11,42,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 22px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line)}
+.mus{position:absolute;right:max(4vw,12px);top:50%;transform:translateY(-50%);min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.mus[aria-pressed=true]{background:var(--gold);color:#241a05;border-color:var(--gold)}
+@media(max-width:600px){.mus span{display:none}.mus{padding:0;right:8px}}
 .tabs a[aria-current=page]{background:var(--gold);color:#241a05;border-color:var(--gold)}
 </style>
 <header class="band hero">
@@ -154,7 +161,7 @@ button{cursor:pointer}
   <div class="pill" id="pill"><i></i><span id="pillT">Ачаалж байна…</span></div>
 </header>
 
-<nav class="tabs"><a href="#vote" id="tabV">Санал өгөх</a><a href="#results" id="tabR">Үр дүн</a></nav>
+<nav class="tabs"><a href="#vote" id="tabV">Санал өгөх</a><a href="#results" id="tabR">Үр дүн</a><button class="mus" id="mus" type="button" aria-pressed="false" aria-label="Хөгжим асаах/унтраах"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20 3v12.5a3 3 0 1 1-2-2.83V7.1l-9 1.6v8.8a3 3 0 1 1-2-2.83V5.3z"/></svg><span>Хөгжим</span></button></nav>
 
 <style>
 .admin{background:#081f17;border-bottom:1px solid var(--line)}
@@ -403,7 +410,7 @@ function renderResults(){
   const body=$('#resBody');
   if(!results){
     const closed=!settings.open;
-    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүнг санал хураалт дууссаны дараа зарлана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Зочдоос хэн нь үдшийн хамгийн гялгар нь бол?'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
+    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүнг санал хураалт дууссаны дараа зарлана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Санал хураалт хаагдаж, зохион байгуулагч зарлах хүртэл үр дүн хэнд ч харагдахгүй.'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
   }
   const note=!(settings.reveal&&!settings.open)?`<p class="note">Үр дүн одоогоор зөвхөн танд (зохион байгуулагч) харагдаж байна. ${settings.open?'Бусдад харуулахын тулд эхлээд «Санал хураалт хаах», дараа нь «Үр дүн харуулах» дарна уу.':'Бусдад харуулах бол «Үр дүн харуулах» дарна уу.'}</p>`:'';
   body.innerHTML=note+'<div class="res">'+['king','queen'].map(g=>{
@@ -426,7 +433,7 @@ function renderAdmin(){
 function renderAll(){renderPill();renderVote();renderBar();renderResults();renderAdmin()}
 
 /* ---- load + poll ---- */
-let lastJson='';
+let lastJson='',wasRevealed=null;
 async function load(){
   try{
     const j=await api('/api/state');failed=false;
@@ -439,6 +446,9 @@ async function load(){
     if(myVote&&!changing)pick={king:myVote.k,queen:myVote.q};
     for(const g of ['king','queen'])if(pick[g]&&!byId(pick[g]))pick[g]=null;
     loaded=true;renderAll();
+    const rev=!!(settings.reveal&&!settings.open);
+    if(wasRevealed===false&&rev){sfxFanfare();toast('Үр дүн зарлагдлаа!');location.hash='#results'}
+    wasRevealed=rev;
   }catch(e){failed=true;renderPill()}
 }
 setInterval(()=>{if(!document.hidden&&!ed)load()},8000);
@@ -461,16 +471,16 @@ $('#cats').addEventListener('click',e=>{
   if(!settings.open)return toast('Санал хураалт хаагдсан байна');
   if(myVote&&!changing)return toast('Та санал өгсөн байна. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу');
   if(!changing&&pick[c.g]&&pick[c.g]!==c.id){
-    const g=c.g;return ask('Сонголтоо өөрчлөх үү?',cfRow(CATS[g],pick[g],c.id),'Тийм, өөрчлөх',()=>{pick[g]=c.id;dirty=true;renderVote();renderBar();toast('Сонголт өөрчлөгдлөө')});
+    const g=c.g;return ask('Сонголтоо өөрчлөх үү?',cfRow(CATS[g],pick[g],c.id),'Тийм, өөрчлөх',()=>{pick[g]=c.id;dirty=true;renderVote();renderBar();toast('Сонголт өөрчлөгдлөө');sfxPick()});
   }
-  pick[c.g]=pick[c.g]===c.id?null:c.id;dirty=true;renderVote();renderBar();
+  pick[c.g]=pick[c.g]===c.id?null:c.id;dirty=true;renderVote();renderBar();if(pick[c.g])sfxPick();
 });
 async function submit(){
   const wasChange=!!myVote;busy=true;renderBar();
   try{
     await api('/api/vote',{k:pick.king||null,q:pick.queen||null});
     dirty=false;changing=false;myVote={k:pick.king,q:pick.queen};
-    toast(wasChange?'Таны санал шинэчлэгдлээ. Шинэ оны мэнд хүргэе!':'Таны санал бүртгэгдлээ. Шинэ оны мэнд хүргэе!');
+    toast(wasChange?'Таны санал шинэчлэгдлээ. Шинэ оны мэнд хүргэе!':'Таны санал бүртгэгдлээ. Шинэ оны мэнд хүргэе!');sfxVote();
     lastJson='';await load();
   }catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
   busy=false;renderAll();
@@ -562,6 +572,56 @@ $('#edDel').addEventListener('click',async()=>{
 });
 
 renderChips();route();renderAll();load();
+
+/* ---- sound: "Jingle Bells" (public domain, 1857) + effects, generated with Web Audio ---- */
+const snd={ctx:null,master:null,on:false,timer:null,i:0,loop:0,hb:0,t0:0,unlocked:false};
+const mf=n=>440*2**((n-69)/12);
+function ac(){
+  if(!snd.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;snd.ctx=new C();snd.master=snd.ctx.createGain();snd.master.gain.value=.55;snd.master.connect(snd.ctx.destination)}
+  if(snd.ctx.state==='suspended')snd.ctx.resume();return snd.ctx;
+}
+function bell(t,f,d=.6,v=.16){const c=snd.ctx,g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);g.connect(snd.master);
+  for(const [m,type,a] of [[1,'triangle',1],[2,'sine',.3],[3.01,'sine',.1]]){const o=c.createOscillator(),og=c.createGain();o.type=type;o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)}}
+let noiseBuf=null;
+function jingle(t,v=.04){const c=snd.ctx;if(!noiseBuf){noiseBuf=c.createBuffer(1,Math.floor(c.sampleRate*.2),c.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
+  const s=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf;hp.type='highpass';hp.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0004,t+.12);s.connect(hp);hp.connect(g);g.connect(snd.master);s.start(t);s.stop(t+.15)}
+function bass(t,f,d){const c=snd.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(g);g.connect(snd.master);o.start(t);o.stop(t+d+.05)}
+function brass(t,f,d,v=.08){const c=snd.ctx,lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(2600,t+.08);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.0006,t+d);lp.connect(g);g.connect(snd.master);
+  for(const det of [1,1.004]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f*det;o.connect(lp);o.start(t);o.stop(t+d+.05)}}
+const SONG=(()=>{
+  const A=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5]];
+  const E1=[[64,1],[62,1],[62,1],[64,1],[62,2],[67,2]],E2=[[67,1],[67,1],[65,1],[62,1],[60,4]];
+  const ev=[];let b=0;for(const [n,d] of [...A,...E1,...A,...E2]){ev.push({b,n,d});b+=d}
+  return {ev,len:b,chords:[48,48,48,48,41,48,50,43,48,48,48,48,41,48,43,48]};
+})();
+const SPB=.4;
+function tick(){
+  const c=snd.ctx,now=c.currentTime,ahead=now+.3;
+  for(;;){const e=SONG.ev[snd.i],t=snd.t0+(snd.loop*SONG.len+e.b)*SPB;if(t>ahead)break;
+    if(t>=now-.05)bell(t,mf(e.n+12),Math.max(.35,e.d*SPB*1.1),.14);
+    if(++snd.i>=SONG.ev.length){snd.i=0;snd.loop++}}
+  for(;;){const t=snd.t0+snd.hb*SPB/2;if(t>ahead)break;
+    if(t>=now-.05){jingle(t,snd.hb%2?.022:.04);
+      if(snd.hb%2===0){const beat=(snd.hb/2)%SONG.len,root=SONG.chords[Math.floor(beat/4)%16];bass(t,mf(beat%2?root+7:root),SPB*.9)}}
+    snd.hb++}
+}
+function startMusic(){const c=ac();if(!c)return;stopMusic();snd.on=true;snd.t0=c.currentTime+.15;snd.i=0;snd.loop=0;snd.hb=0;snd.timer=setInterval(tick,50);tick()}
+function stopMusic(){snd.on=false;clearInterval(snd.timer);snd.timer=null}
+function sfxPick(){const c=ac();if(!c)return;const t=c.currentTime+.01;bell(t,mf(84),.5,.12);jingle(t,.03)}
+function sfxVote(){const c=ac();if(!c)return;const t=c.currentTime+.02;[72,76,79,84].forEach((n,k)=>bell(t+k*.09,mf(n+12),.9,.17));[0,.06,.12,.18,.24].forEach(d=>jingle(t+d,.05))}
+function sfxFanfare(){const c=ac();if(!c)return;const t=c.currentTime+.05;
+  [[67,0,.18],[67,.18,.18],[67,.36,.18],[72,.54,1.3]].forEach(([n,d,l])=>brass(t+d,mf(n),l));
+  [76,79].forEach(n=>brass(t+.54,mf(n),1.3,.05));
+  for(let k=0;k<10;k++)jingle(t+.54+k*.08,.05);
+  [84,88,91,96].forEach((n,k)=>bell(t+.7+k*.1,mf(n),1,.12));}
+const musBtn=$('#mus');
+function setMus(on){musBtn.setAttribute('aria-pressed',String(on));store.set('vote-music',on?'on':'off')}
+musBtn.addEventListener('click',()=>{if(snd.on){stopMusic();setMus(false)}else{startMusic();setMus(true)}});
+if(store.get('vote-music')==='on')musBtn.setAttribute('aria-pressed','true');
+/* phones only allow sound after a tap: unlock on the first touch, and resume music if it was left on */
+document.addEventListener('pointerdown',e=>{if(snd.unlocked)return;snd.unlocked=true;ac();if(store.get('vote-music')==='on'&&!snd.on&&!e.target.closest('#mus'))startMusic()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(snd.on){stopMusic();snd.paused=true}}else if(snd.paused){snd.paused=false;startMusic()}});
 
 /* snow */
 const cv=$('#snow'),cx=cv.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let fl=[];

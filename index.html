@@ -310,7 +310,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18 2 7l5 4 5-7 5 7 5-4-1 11z"/></svg>';
 const CATS={king:'Үдшийн хаан',queen:'Үдшийн хатан'};
-const COS=[['all','Бүгд'],['Мастер Түншлэл ХХК','Мастер Түншлэл'],['Мастер Проперти Менежмент ХХК','Мастер Проперти'],['Вайд Квинт Трейд','Вайд Квинт Трейд']];
+const COS=[['all','Бүгд'],['Мастер Түншлэл ХХК','Мастер Түншлэл'],['Мастер Проперти Менежмент ХХК','Мастер Проперти Менежмент'],['Вайд Квинт Трейд','Вайд Квинт Трейд']];
 
 /* ---- this phone's id (one vote per device) ---- */
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -357,7 +357,7 @@ function renderVote(){
     const body=!loaded?'<div class="empty">Нэр дэвшигчдийг ачаалж байна…</div>':list.length?list.map(c=>{const s=pick[g]===c.id;return `<button class="card${s?' sel':''}" data-id="${esc(c.id)}" aria-pressed="${s}">
       <div class="ph">${photo(c)}${!c.p&&editMode?'<span class="noph">Зураг оруулах</span>':''}${s?`<span class="badge">${CROWN}Сонгосон</span>`:''}</div>
       <div class="nm">${esc(c.n)}</div><div class="rl">${esc(c.r)}</div><span class="co">${esc(short(c.c))}</span></button>`}).join(''):'<div class="empty">Энэ шүүлтүүрт тохирох хүн алга.</div>';
-    return `<div class="cat"><h2>${CATS[g]} <small>${all.length} нэр дэвшигч</small></h2><div class="grid">${body}</div></div>`;
+    return `<div class="cat"><h2>${CATS[g]} <small>${list.length} нэр дэвшигч</small></h2><div class="grid">${body}</div></div>`;
   }).join('');
 }
 function renderBar(){

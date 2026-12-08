@@ -410,7 +410,7 @@ function renderResults(){
   const body=$('#resBody');
   if(!results){
     const closed=!settings.open;
-    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүнг санал хураалт дууссаны дараа зарлана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Санал хураалт хаагдаж, зохион байгуулагч зарлах хүртэл үр дүн хэнд ч харагдахгүй.'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
+    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүнг санал хураалт дууссаны дараа зарлана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Тун удахгүй манай хөтлөгч Мастер хаан болон хатнаа зарлана аа хө.'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
   }
   const note=!(settings.reveal&&!settings.open)?`<p class="note">Үр дүн одоогоор зөвхөн танд (зохион байгуулагч) харагдаж байна. ${settings.open?'Бусдад харуулахын тулд эхлээд «Санал хураалт хаах», дараа нь «Үр дүн харуулах» дарна уу.':'Бусдад харуулах бол «Үр дүн харуулах» дарна уу.'}</p>`:'';
   body.innerHTML=note+'<div class="res">'+['king','queen'].map(g=>{

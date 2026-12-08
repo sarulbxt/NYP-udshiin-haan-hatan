@@ -171,7 +171,7 @@ button{cursor:pointer}
     <button class="btn" id="aAdd">Нэр нэмэх</button>
     <button class="btn danger" id="aReset">Саналыг тэглэх</button>
     <button class="btn" id="aOut">Гарах</button>
-    <p class="small" id="aHint">Засах горимд аль нэг карт дээр дарж зураг оруулах, нэр, албан тушаал, хаан/хатан ангиллыг өөрчилнө. Энэ хэсэг зөвхөн нууц үгээр нэвтэрсэн зохион байгуулагчид харагдана.</p>
+    <p class="small" id="aHint">Засах горимд аль нэг карт дээр дарж зураг оруулах, нэр, албан тушаал, хаан/хатан ангиллыг өөрчилнө. Үр дүнг санал хураалт хаагдсаны дараа л бусдад харуулах боломжтой. Энэ хэсэг зөвхөн нууц үгээр нэвтэрсэн зохион байгуулагчид харагдана.</p>
   </div>
 </section>
 
@@ -399,9 +399,10 @@ function rank(g){
 function renderResults(){
   const body=$('#resBody');
   if(!results){
-    body.innerHTML=`<div class="sealed"><h2>Үр дүнг үдэшлэгийн төгсгөлд зарлана</h2><p class="small">Нийт хэдэн хүн санал өгснийг доор харуулж байна. Ялагчдыг зохион байгуулагч нээх үед энд гарна.</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
+    const closed=!settings.open;
+    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүнг санал хураалт дууссаны дараа зарлана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Санал хураалт хаагдаж, зохион байгуулагч зарлах хүртэл үр дүн хэнд ч харагдахгүй.'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
   }
-  const note=!settings.reveal?'<p class="note">Үр дүн одоогоор зөвхөн танд харагдаж байна. Бусдад харуулах бол Удирдлага хэсгээс «Үр дүн харуулах» дарна уу.</p>':'';
+  const note=!(settings.reveal&&!settings.open)?`<p class="note">Үр дүн одоогоор зөвхөн танд (зохион байгуулагч) харагдаж байна. ${settings.open?'Бусдад харуулахын тулд эхлээд «Санал хураалт хаах», дараа нь «Үр дүн харуулах» дарна уу.':'Бусдад харуулах бол «Үр дүн харуулах» дарна уу.'}</p>`:'';
   body.innerHTML=note+'<div class="res">'+['king','queen'].map(g=>{
     const {rows,n}=rank(g),max=Math.max(1,...rows.map(r=>r.v));
     const top=rows.filter(r=>r.v>0).slice(0,3),order=[top[1],top[0],top[2]],hts=[90,130,64];
@@ -413,7 +414,8 @@ function renderResults(){
 function renderAdmin(){
   $('#admin').hidden=!isAdmin;$('#openLogin').hidden=isAdmin;if(!isAdmin)return;
   $('#aOpen').textContent=settings.open?'Санал хураалт хаах':'Санал хураалт нээх';
-  $('#aRev').textContent=settings.reveal?'Үр дүн нуух':'Үр дүн харуулах';
+  $('#aRev').textContent=settings.reveal?'Үр дүн нуух':settings.open?'Үр дүн харуулах (эхлээд хаана уу)':'Үр дүн харуулах';
+  $('#aRev').disabled=settings.open&&!settings.reveal;
   $('#aRev').classList.toggle('on',settings.reveal);
   $('#aEdit').classList.toggle('on',editMode);$('#aEdit').textContent=editMode?'Засах горим: асаалттай':'Засах горим';
   $('#aReset').textContent=resetArm?'Дахин дарж баталгаажуулна уу':'Саналыг тэглэх';

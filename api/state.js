@@ -14,6 +14,7 @@ export default handler(async (req, res) => {
     voters: t.voters, // people whose vote counts toward a current nominee
     myVote: mine ? { k: mine.k || null, q: mine.q || null } : null,
   };
-  if (settings.reveal || admin) out.results = { king: t.king, queen: t.queen };
+  // Results stay hidden from everyone but the organizer until voting is closed AND revealed.
+  if ((settings.reveal && !settings.open) || admin) out.results = { king: t.king, queen: t.queen };
   res.status(200).json(out);
 });

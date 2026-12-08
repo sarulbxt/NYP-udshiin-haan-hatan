@@ -24,6 +24,7 @@ export default handler(async (req, res) => {
         open: typeof b.open === 'boolean' ? b.open : cur.open,
         reveal: typeof b.reveal === 'boolean' ? b.reveal : cur.reveal,
       };
+      if (next.open) next.reveal = false; // results can only be shown after voting closes
       await saveSettings(next);
       return res.json({ ok: true, settings: next });
     }

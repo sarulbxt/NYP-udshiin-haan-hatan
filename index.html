@@ -117,7 +117,7 @@ button{cursor:pointer}
     <path d="M44 246Q34 234 40 232Q46 232 44 246Q52 232 56 236Q56 242 44 246" fill="none" stroke="#f6d987" stroke-width="3"/>
     <rect x="132" y="254" width="40" height="24" rx="3" fill="#e2b54a"/><rect x="148" y="254" width="8" height="24" fill="#d23045"/><rect x="132" y="262" width="40" height="6" fill="#d23045"/>
   </svg>
-  <img class="logo" src="logo.png" alt="Master Түншлэл">
+  <img class="logo" src="logo.png" alt="Master Group">
   <svg class="art" viewBox="0 0 560 250" role="img" aria-label="Хааны титэм ба хатны титэм">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe49b"/><stop offset=".55" stop-color="#e2b54a"/><stop offset="1" stop-color="#9c6d1c"/></linearGradient>
@@ -318,7 +318,7 @@ button{cursor:pointer}
 .dlg select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
 .dlg input[type=password]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 </style>
-<footer class="foot">Мастер Түншлэл ХХК · Шинэ оны үдэшлэг 2027 · <button id="openLogin">Админ эрхээр нэвтрэх</button></footer>
+<footer class="foot">Мастер Групп · Шинэ оны үдэшлэг 2027 · <button id="openLogin">Админ эрхээр нэвтрэх</button></footer>
 
 <div class="ov" id="login" hidden>
   <form class="dlg" id="loginF">
@@ -410,7 +410,7 @@ function renderResults(){
   const body=$('#resBody');
   if(!results){
     const closed=!settings.open;
-    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүн санал хураалт дууссаны дараа харагдана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Тун удахгүй манай хөтлөгч Мастер хаан болон хатныг зарлана аа, хө.'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
+    body.innerHTML=`<div class="sealed"><h2>${closed?'Санал хураалт дууслаа':'Үр дүнг санал хураалт дууссаны дараа зарлана'}</h2><p class="small">${closed?'Ялагчдыг удахгүй зарлана. Энэ хуудсыг нээлттэй байлгаарай.':'Санал хураалт хаагдаж, зохион байгуулагч зарлах хүртэл үр дүн хэнд ч харагдахгүй.'}</p><div class="big">${voters}</div><div class="small">хүн санал өгсөн</div></div>`;return;
   }
   const note=!(settings.reveal&&!settings.open)?`<p class="note">Үр дүн одоогоор зөвхөн танд (зохион байгуулагч) харагдаж байна. ${settings.open?'Бусдад харуулахын тулд эхлээд «Санал хураалт хаах», дараа нь «Үр дүн харуулах» дарна уу.':'Бусдад харуулах бол «Үр дүн харуулах» дарна уу.'}</p>`:'';
   body.innerHTML=note+'<div class="res">'+['king','queen'].map(g=>{

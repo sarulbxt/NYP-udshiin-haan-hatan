@@ -1,6 +1,6 @@
 # Үдшийн хаан ба хатан — Vercel
 
-A New Year voting page. Each phone casts one vote (one king and one queen) and can change it until voting closes. The organizer logs in with a password to add photos, edit names, open or close voting and reveal the results.
+A New Year voting page. The 30 nominees are also the voters: each person logs in by choosing their own name, votes for one king and one queen (never themselves), and can change it until voting closes. The organizer logs in with a password to add photos, edit names, open or close voting and reveal the results.
 
 ## What's inside
 
@@ -9,7 +9,8 @@ A New Year voting page. Each phone casts one vote (one king and one queen) and c
 | `index.html` | The whole page: design, voting, results and admin mode |
 | `logo.png` | Master Түншлэл logo |
 | `api/state.js` | Sends the names, settings, vote count and (when revealed) results |
-| `api/vote.js` | Saves or changes this phone's vote |
+| `api/login.js` | Logs a person in by choosing their name (locks the name to that phone) |
+| `api/vote.js` | Saves or changes the logged-in person's vote (not for themselves) |
 | `api/admin.js` | Organizer actions: login, open/close, reveal, edit, delete, photo upload, reset |
 | `api/photo.js` | Serves uploaded photos |
 | `lib/store.js` | Talks to the Redis database |
@@ -45,7 +46,9 @@ Go to **Deployments**, open the ⋯ menu on the latest deployment and choose **R
 - At the end of the night, press **Санал хураалт хаах**, then **Үр дүн харуулах**.
 
 ## Good to know
-- "One vote per phone" is remembered in the phone's browser. If someone opens a private/incognito tab or another browser, they can vote again. That's fine for a fun office vote, but it isn't secure.
+- Each name is locked to the first phone that logs in with it. If someone picks the wrong name or changes phone, the organizer presses **Чөлөөлөх** next to that name in **Оролцогчид**; their vote is kept.
+- A phone that has voted under one name can't log in as another name.
+- **Саналыг тэглэх** clears all votes and all logins.
 - The page updates every 8 seconds, so new votes and changes show up without a reload.
 - The free Upstash plan is enough for one evening.
 - To start over with the original 30 names, delete the `candidates` key in the Upstash console.

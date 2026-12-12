@@ -168,6 +168,14 @@ button{cursor:pointer}
 .admin .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .admin h3{font-size:22px;margin-right:8px}
 .admin .small{flex-basis:100%;margin:4px 0 0}
+.ppl{flex-basis:100%;border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.ppl summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+#pplL{display:grid;gap:4px;padding:4px 0 12px;max-height:420px;overflow:auto}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+.prow em{font-style:normal;color:var(--mute);font-size:12px}
+.prow .st{color:var(--mute)}.prow .st.ok{color:#5fd38d;font-weight:700}
+.prow .btn{min-height:36px;padding:0 12px;font-size:13px}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr) 90px;}.prow .btn{grid-column:2}}
 </style>
 <section class="band admin" id="admin" hidden style="padding-block:18px">
   <div class="wrap">
@@ -178,7 +186,8 @@ button{cursor:pointer}
     <button class="btn" id="aAdd">Нэр нэмэх</button>
     <button class="btn danger" id="aReset">Саналыг тэглэх</button>
     <button class="btn" id="aOut">Гарах</button>
-    <p class="small" id="aHint">Засах горимд аль нэг карт дээр дарж зураг оруулах, нэр, албан тушаал, хаан/хатан ангиллыг өөрчилнө. Үр дүнг санал хураалт хаагдсаны дараа л бусдад харуулах боломжтой. Энэ хэсэг зөвхөн нууц үгээр нэвтэрсэн зохион байгуулагчид харагдана.</p>
+    <details id="ppl" class="ppl" hidden><summary id="pplS">Оролцогчид</summary><div id="pplL"></div></details>
+    <p class="small" id="aHint">Засах горимд аль нэг карт дээр дарж зураг оруулах, нэр, албан тушаал, хаан/хатан ангиллыг өөрчилнө. Үр дүнг санал хураалт хаагдсаны дараа л бусдад харуулах боломжтой. «Чөлөөлөх» нь буруу нэрээр нэвтэрсэн эсвэл утсаа сольсон хүнийг дахин нэвтрэх боломжтой болгоно (санал нь хадгалагдана). «Саналыг тэглэх» нь бүх санал болон нэвтрэлтийг арилгана. Энэ хэсэг зөвхөн нууц үгээр нэвтэрсэн зохион байгуулагчид харагдана.</p>
   </div>
 </section>
 
@@ -207,8 +216,32 @@ button{cursor:pointer}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center}
 </style>
 <main>
+<style>
+.who{margin-bottom:30px;padding:clamp(18px,3vw,26px);border-radius:20px;background:var(--bg2);border:1px solid var(--gold)}
+.who h2{font-size:clamp(28px,4vw,38px)}
+.who p{margin:6px 0 14px;color:var(--mute)}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px;margin-top:12px;max-height:min(52vh,460px);overflow:auto;padding-right:4px}
+.wbtn{display:grid;gap:2px;text-align:left;min-height:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.wbtn:hover{border-color:var(--gold)}
+.wbtn b{font-size:16px}.wbtn span{font-size:13px;color:var(--mute)}
+.hi{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.hi .av{width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#1c5a43;display:grid;place-items:center;flex:none}
+.hi .av img{width:100%;height:100%;object-fit:cover}.hi .av .mono{font-size:26px}
+.hi .tx{flex:1 1 200px}.hi .tx b{font-size:18px}.hi .tx span{display:block;font-size:13px;color:var(--mute)}
+.card.self{opacity:.5;cursor:not-allowed}
+.badge.you{background:var(--ink);color:var(--bg)}
+</style>
 <section class="band" id="vote">
   <div class="wrap">
+    <div class="who" id="who">
+      <div id="whoIn" hidden></div>
+      <div id="whoOut" hidden>
+        <h2>Та хэн бэ?</h2>
+        <p>Санал өгөхийн тулд жагсаалтаас өөрийн нэрийг сонгоно уу. Нэг нэрээр зөвхөн нэг удаа нэвтэрнэ. Өөрийгөө сонгох боломжгүй.</p>
+        <input class="search" id="whoQ" type="search" placeholder="Нэрээ бичиж хайх" aria-label="Нэрээ хайх" style="width:100%">
+        <div class="wlist" id="wlist"></div>
+      </div>
+    </div>
     <div class="tools">
       <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
       <input class="search" id="q" type="search" placeholder="Нэрээр хайх" aria-label="Нэрээр хайх">
@@ -350,13 +383,13 @@ async function api(path,body){
   if(body)h['Content-Type']='application/json';
   const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
   let j={};try{j=await r.json()}catch{}
-  if(!r.ok){const e=new Error(j.error||'http');e.status=r.status;e.code=j.error;throw e}
+  if(!r.ok){const e=new Error(j.error||'http');e.status=r.status;e.code=j.error;e.data=j;throw e}
   return j;
 }
 const admin=(action,x={})=>api('/api/admin',{action,...x});
 
 let loaded=false,failed=false,isAdmin=false;
-let cands=[],settings={open:true,reveal:false},voters=0,results=null,myVote=null;
+let cands=[],settings={open:true,reveal:false},voters=0,results=null,myVote=null,me=null,people=null,wq='';
 let pick={king:null,queen:null},dirty=false,changing=false,filter='all',q='',editMode=false,busy=false;
 let ed=null,delArm=false,resetArm=false;
 /* remember unsent picks and change-mode across refreshes */
@@ -382,8 +415,8 @@ function renderVote(){
   $('#cats').innerHTML=['king','queen'].map(g=>{
     const all=cands.filter(c=>c.g===g).sort((a,b)=>a.o-b.o);
     const list=all.filter(c=>(filter==='all'||c.c===filter)&&(!ql||c.n.toLowerCase().includes(ql)||c.r.toLowerCase().includes(ql)));
-    const body=!loaded?'<div class="empty">Нэр дэвшигчдийг ачаалж байна…</div>':list.length?list.map(c=>{const s=pick[g]===c.id;return `<button class="card${s?' sel':''}" data-id="${esc(c.id)}" aria-pressed="${s}">
-      <div class="ph">${photo(c)}${!c.p&&editMode?'<span class="noph">Зураг оруулах</span>':''}${s?`<span class="badge">${CROWN}Сонгосон</span>`:''}</div>
+    const body=!loaded?'<div class="empty">Нэр дэвшигчдийг ачаалж байна…</div>':list.length?list.map(c=>{const s=pick[g]===c.id,self=c.id===me&&!editMode;return `<button class="card${s?' sel':''}${self?' self':''}" data-id="${esc(c.id)}" aria-pressed="${s}"${self?' aria-disabled="true"':''}>
+      <div class="ph">${photo(c)}${!c.p&&editMode?'<span class="noph">Зураг оруулах</span>':''}${s?`<span class="badge">${CROWN}Сонгосон</span>`:''}${self?'<span class="badge you">Та</span>':''}</div>
       <div class="nm">${esc(c.n)}</div><div class="rl">${esc(c.r)}</div><span class="co">${esc(short(c.c))}</span></button>`}).join(''):'<div class="empty">Энэ шүүлтүүрт тохирох хүн алга.</div>';
     return `<div class="cat"><h2>${CATS[g]} <small>${list.length} нэр дэвшигч</small></h2><div class="grid">${body}</div></div>`;
   }).join('');
@@ -397,8 +430,8 @@ function renderBar(){
   $('#cancelChg').hidden=!changing;
   if(changing){b.textContent='Хадгалах';b.disabled=busy||!settings.open||none||!changed()}
   else if(myVote){b.textContent='Саналаа өөрчлөх';b.disabled=busy||!settings.open}
-  else{b.textContent='Санал илгээх';b.disabled=busy||!loaded||!settings.open||none}
-  $('#bMsg').textContent=!settings.open?'Санал хураалт хаагдсан байна.':changing?'Шинэ сонголтоо хийгээд «Хадгалах» дарна уу. Өөрчлөхгүй бол «Болих».':myVote?'Таны санал бүртгэгдсэн. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу.':'Хаан, хатан тус бүрээс нэг хүн сонгоно. Нэг утсаар нэг санал.';
+  else{b.textContent='Санал илгээх';b.disabled=busy||!loaded||!settings.open||none||!me}
+  $('#bMsg').textContent=!settings.open?'Санал хураалт хаагдсан байна.':changing?'Шинэ сонголтоо хийгээд «Хадгалах» дарна уу. Өөрчлөхгүй бол «Болих».':myVote?'Таны санал бүртгэгдсэн. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу.':!me?'Санал өгөхийн тулд эхлээд дээрээс нэрээ сонгоно уу.':'Хаан, хатан тус бүрээс нэг хүн сонгоно. Өөрийгөө сонгох боломжгүй.';
 }
 function rank(g){
   const r=results?.[g]||{counts:{},n:0};
@@ -430,7 +463,26 @@ function renderAdmin(){
   $('#aEdit').classList.toggle('on',editMode);$('#aEdit').textContent=editMode?'Засах горим: асаалттай':'Засах горим';
   $('#aReset').textContent=resetArm?'Дахин дарж баталгаажуулна уу':'Саналыг тэглэх';
 }
-function renderAll(){renderPill();renderVote();renderBar();renderResults();renderAdmin()}
+function renderWho(){
+  $('#who').hidden=!loaded;if(!loaded)return;
+  const meC=byId(me);
+  $('#whoIn').hidden=!meC;$('#whoOut').hidden=!!meC;
+  if(meC){
+    $('#whoIn').innerHTML=`<div class="hi"><div class="av">${photo(meC)}</div><div class="tx">Сайн байна уу, <b>${esc(meC.n)}</b><span>${esc(meC.r)} · ${esc(short(meC.c))}</span></div>${myVote?'':'<button class="btn" id="notMe" type="button">Би биш</button>'}</div>`;
+    return;
+  }
+  const ql=wq.trim().toLowerCase();
+  const list=cands.slice().sort((a,b)=>a.n.split('.').pop().trim().localeCompare(b.n.split('.').pop().trim(),'mn')).filter(c=>!ql||c.n.toLowerCase().includes(ql));
+  $('#wlist').innerHTML=list.length?list.map(c=>`<button class="wbtn" type="button" data-v="${esc(c.id)}"><b>${esc(c.n)}</b><span>${esc(c.r)} · ${esc(short(c.c))}</span></button>`).join(''):'<div class="empty">Ийм нэр олдсонгүй.</div>';
+}
+function renderPeople(){
+  const box=$('#ppl');box.hidden=!people;if(!people)return;
+  const v=people.filter(x=>x.voted).length,cl=people.filter(x=>x.claimed).length;
+  $('#pplS').textContent=`Оролцогчид: ${v}/${people.length} санал өгсөн · ${cl} нэвтэрсэн`;
+  $('#pplL').innerHTML=people.map(x=>{const c=byId(x.id);if(!c)return '';
+    return `<div class="prow"><span>${esc(c.n)} <em>${esc(short(c.c))}</em></span><span class="st${x.voted?' ok':''}">${x.voted?'Санал өгсөн':x.claimed?'Нэвтэрсэн':'—'}</span>${x.claimed?`<button class="btn" type="button" data-rel="${esc(x.id)}">Чөлөөлөх</button>`:'<span></span>'}</div>`}).join('');
+}
+function renderAll(){renderPill();renderWho();renderVote();renderBar();renderResults();renderAdmin();renderPeople()}
 
 /* ---- load + poll ---- */
 let lastJson='',wasRevealed=null;
@@ -438,13 +490,14 @@ async function load(){
   try{
     const j=await api('/api/state');failed=false;
     const sig=JSON.stringify(j);if(sig===lastJson&&loaded)return;lastJson=sig;
-    cands=(j.candidates||[]).map(clean);settings=j.settings||settings;voters=j.voters||0;results=j.results||null;myVote=j.myVote;
+    cands=(j.candidates||[]).map(clean);settings=j.settings||settings;voters=j.voters||0;results=j.results||null;myVote=j.myVote;people=j.people||null;
+    const prevMe=me;me=j.me||null;if(prevMe&&!me){pick={king:null,queen:null};dirty=false;changing=false}
     if(adminPw&&!j.admin){adminPw='';store.del('vote-admin');editMode=false}
     isAdmin=!!j.admin;
     if(!myVote)changing=false;
     if(!settings.open)changing=false;
     if(myVote&&!changing)pick={king:myVote.k,queen:myVote.q};
-    for(const g of ['king','queen'])if(pick[g]&&!byId(pick[g]))pick[g]=null;
+    for(const g of ['king','queen'])if(pick[g]&&(!byId(pick[g])||pick[g]===me))pick[g]=null;
     loaded=true;renderAll();
     const rev=!!(settings.reveal&&!settings.open);
     if(wasRevealed===false&&rev){sfxFanfare();toast('Үр дүн зарлагдлаа!');location.hash='#results'}
@@ -469,6 +522,8 @@ $('#cats').addEventListener('click',e=>{
   if(editMode)return openEd(c);
   if(!loaded)return toast('Ачаалж байна…');
   if(!settings.open)return toast('Санал хураалт хаагдсан байна');
+  if(!me){toast('Эхлээд дээрээс нэрээ сонгоно уу');$('#who').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(c.id===me)return toast('Өөрийгөө сонгох боломжгүй');
   if(myVote&&!changing)return toast('Та санал өгсөн байна. Өөрчлөх бол «Саналаа өөрчлөх» дарна уу');
   if(!changing&&pick[c.g]&&pick[c.g]!==c.id){
     const g=c.g;return ask('Сонголтоо өөрчлөх үү?',cfRow(CATS[g],pick[g],c.id),'Тийм, өөрчлөх',()=>{pick[g]=c.id;dirty=true;renderVote();renderBar();toast('Сонголт өөрчлөгдлөө');sfxPick()});
@@ -482,7 +537,7 @@ async function submit(){
     dirty=false;changing=false;myVote={k:pick.king,q:pick.queen};
     toast(wasChange?'Таны санал шинэчлэгдлээ. Шинэ оны мэнд хүргэе!':'Таны санал бүртгэгдлээ. Шинэ оны мэнд хүргэе!');sfxVote();
     lastJson='';await load();
-  }catch(e){toast(e.code==='closed'?'Санал хураалт хаагдсан байна':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
+  }catch(e){if(e.code==='login'){lastJson='';load()}toast(e.code==='closed'?'Санал хураалт хаагдсан байна':e.code==='self'?'Өөрийгөө сонгох боломжгүй':e.code==='login'?'Эхлээд нэрээ сонгоно уу':'Санал илгээж чадсангүй. Дахин оролдоно уу.')}
   busy=false;renderAll();
 }
 function cfRow(label,oldId,newId){const o=byId(oldId)?.n||'сонгоогүй',n=byId(newId)?.n||'сонгоогүй';
@@ -500,6 +555,27 @@ $('#cfNo').addEventListener('click',()=>{$('#cf').hidden=true;cfAction=null});
 $('#cf').addEventListener('click',e=>{if(e.target.id==='cf')$('#cf').hidden=true});
 $('#cfYes').addEventListener('click',()=>{$('#cf').hidden=true;const f=cfAction;cfAction=null;if(f)f()});
 
+/* ---- log in by name ---- */
+$('#whoQ').addEventListener('input',e=>{wq=e.target.value;renderWho()});
+$('#wlist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;const c=byId(b.dataset.v);if(!c)return;
+  ask('Та энэ мөн үү?',`<div class="cfr"><span>${esc(c.r)} · ${esc(short(c.c))}</span><b>${esc(c.n)}</b></div>`,'Тийм, би',async()=>{
+    try{await api('/api/login',{action:'login',vid:c.id});pick={king:null,queen:null};dirty=false;changing=false;toast('Тавтай морил, '+c.n+'!');sfxPick();lastJson='';await load()}
+    catch(err){toast(err.code==='taken'?'Энэ нэрээр өөр утаснаас нэвтэрсэн байна. Админд хандана уу.':err.code==='device_used'?'Энэ утсаар '+(err.data?.name||'өөр хүн')+' нэрээр санал өгсөн байна.':'Нэвтэрч чадсангүй. Дахин оролдоно уу.')}
+  });
+});
+$('#whoIn').addEventListener('click',e=>{
+  if(!e.target.closest('#notMe'))return;
+  ask('Гарах уу?','<div class="cfr">Буруу нэр сонгосон бол гараад өөрийн нэрээ дахин сонгоно уу.</div>','Тийм, гарах',async()=>{
+    try{await api('/api/login',{action:'logout'});pick={king:null,queen:null};dirty=false;changing=false;lastJson='';await load()}
+    catch(err){toast(err.code==='voted'?'Санал өгсний дараа гарах боломжгүй.':'Алдаа гарлаа.')}
+  });
+});
+$('#pplL').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rel]');if(!b)return;const c=byId(b.dataset.rel);
+  ask('Нэвтрэлтийг чөлөөлөх үү?',`<div class="cfr"><b>${esc(c?.n||'')}</b><span>Энэ хүн дараа нь өөр утаснаас дахин нэвтэрч болно. Өгсөн санал нь хадгалагдана.</span></div>`,'Тийм, чөлөөлөх',()=>adminDo('release',{id:b.dataset.rel},'Чөлөөллөө').catch(()=>{}));
+});
+
 /* ---- admin ---- */
 async function adminDo(action,x,ok){try{const r=await admin(action,x);if(ok)toast(ok);lastJson='';await load();return r}catch(e){toast(e.status===401?'Нууц үг буруу байна':'Алдаа гарлаа. Дахин оролдоно уу.');throw e}}
 $('#aOpen').addEventListener('click',()=>adminDo('settings',{open:!settings.open}).catch(()=>{}));
@@ -509,7 +585,7 @@ $('#aAdd').addEventListener('click',()=>openEd(null));
 $('#aReset').addEventListener('click',async()=>{
   if(!resetArm){resetArm=true;renderAdmin();setTimeout(()=>{resetArm=false;renderAdmin()},4000);return}
   resetArm=false;renderAdmin();
-  try{await adminDo('reset',{},'Бүх санал тэглэгдлээ');pick={king:null,queen:null};dirty=false;changing=false;renderAll()}catch{}
+  try{await adminDo('reset',{},'Бүх санал, нэвтрэлт тэглэгдлээ');pick={king:null,queen:null};dirty=false;changing=false;renderAll()}catch{}
 });
 $('#aOut').addEventListener('click',()=>{adminPw='';store.del('vote-admin');isAdmin=false;editMode=false;lastJson='';load();renderAll()});
 

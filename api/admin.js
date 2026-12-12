@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import {
   handler, isAdmin, readBody, getCandidates, saveCandidates, getSettings, saveSettings,
-  resetVotes, savePhoto, deletePhoto,
+  resetVotes, savePhoto, deletePhoto, releaseClaim,
 } from '../lib/store.js';
 
 const str = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -66,6 +66,11 @@ export default handler(async (req, res) => {
 
     case 'reset':
       await resetVotes();
+      return res.json({ ok: true });
+
+    case 'release':
+      if (typeof b.id !== 'string') return res.status(400).json({ error: 'id' });
+      await releaseClaim(b.id);
       return res.json({ ok: true });
 
     case 'upload': {

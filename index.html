@@ -33,6 +33,7 @@ button{cursor:pointer}
 .btn.on{background:var(--ink);color:var(--bg)}
 .btn.danger{border-color:var(--red);color:#ffb3bd}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+html{scroll-padding-top:76px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -220,7 +221,7 @@ button{cursor:pointer}
 .who{margin-bottom:30px;padding:clamp(18px,3vw,26px);border-radius:20px;background:var(--bg2);border:1px solid var(--gold)}
 .who h2{font-size:clamp(28px,4vw,38px)}
 .who p{margin:6px 0 14px;color:var(--mute)}
-.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px;margin-top:12px;max-height:min(52vh,460px);overflow:auto;padding-right:4px}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:8px;margin-top:12px}
 .wbtn{display:grid;gap:2px;text-align:left;min-height:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .wbtn:hover{border-color:var(--gold)}
 .wbtn b{font-size:16px}.wbtn span{font-size:13px;color:var(--mute)}
@@ -229,6 +230,12 @@ button{cursor:pointer}
 .hi .av img{width:100%;height:100%;object-fit:cover}.hi .av .mono{font-size:26px}
 .hi .tx{flex:1 1 200px}.hi .tx b{font-size:18px}.hi .tx span{display:block;font-size:13px;color:var(--mute)}
 .card.self{opacity:.5;cursor:not-allowed}
+.stp{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--gold2)}
+#votePage>.stp{margin-bottom:14px}
+#whoOut{max-width:860px;margin:0 auto}
+.who:has(#whoOut:not([hidden])){padding:clamp(22px,4vw,40px)}
+.pagein{animation:pagein .45s ease-out}
+@keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .badge.you{background:var(--ink);color:var(--bg)}
 </style>
 <section class="band" id="vote">
@@ -236,17 +243,21 @@ button{cursor:pointer}
     <div class="who" id="who">
       <div id="whoIn" hidden></div>
       <div id="whoOut" hidden>
+        <p class="stp">1-р алхам</p>
         <h2>Та хэн бэ?</h2>
         <p>Санал өгөхийн тулд жагсаалтаас өөрийн нэрийг сонгоно уу. Нэг нэрээр зөвхөн нэг удаа нэвтэрнэ. Өөрийгөө сонгох боломжгүй.</p>
         <input class="search" id="whoQ" type="search" placeholder="Нэрээ бичиж хайх" aria-label="Нэрээ хайх" style="width:100%">
         <div class="wlist" id="wlist"></div>
       </div>
     </div>
+    <div id="votePage" hidden>
+    <p class="stp">2-р алхам · Үдшийн хаан, хатнаа сонгоно уу</p>
     <div class="tools">
       <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
       <input class="search" id="q" type="search" placeholder="Нэрээр хайх" aria-label="Нэрээр хайх">
     </div>
     <div id="cats"></div>
+    </div>
   </div>
 </section>
 
@@ -482,7 +493,13 @@ function renderPeople(){
   $('#pplL').innerHTML=people.map(x=>{const c=byId(x.id);if(!c)return '';
     return `<div class="prow"><span>${esc(c.n)} <em>${esc(short(c.c))}</em></span><span class="st${x.voted?' ok':''}">${x.voted?'Санал өгсөн':x.claimed?'Нэвтэрсэн':'—'}</span>${x.claimed?`<button class="btn" type="button" data-rel="${esc(x.id)}">Чөлөөлөх</button>`:'<span></span>'}</div>`}).join('');
 }
-function renderAll(){renderPill();renderWho();renderVote();renderBar();renderResults();renderAdmin();renderPeople()}
+function renderPages(){
+  const show=!loaded?false:(!!me||editMode),vp=$('#votePage');
+  if(show&&vp.hidden){vp.hidden=false;vp.classList.remove('pagein');void vp.offsetWidth;vp.classList.add('pagein')}
+  else if(!show)vp.hidden=true;
+  $('#bar').hidden=location.hash==='#results'||!me;
+}
+function renderAll(){renderPages();renderPill();renderWho();renderVote();renderBar();renderResults();renderAdmin();renderPeople()}
 
 /* ---- load + poll ---- */
 let lastJson='',wasRevealed=null;
@@ -509,7 +526,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 
 function route(){
   const r=location.hash==='#results';
-  $('#vote').hidden=r;$('#results').hidden=!r;$('#bar').hidden=r;
+  $('#vote').hidden=r;$('#results').hidden=!r;$('#bar').hidden=r||!me;
   $('#tabV').removeAttribute('aria-current');$('#tabR').removeAttribute('aria-current');
   (r?$('#tabR'):$('#tabV')).setAttribute('aria-current','page');
 }
@@ -560,14 +577,14 @@ $('#whoQ').addEventListener('input',e=>{wq=e.target.value;renderWho()});
 $('#wlist').addEventListener('click',e=>{
   const b=e.target.closest('[data-v]');if(!b)return;const c=byId(b.dataset.v);if(!c)return;
   ask('Та энэ мөн үү?',`<div class="cfr"><span>${esc(c.r)} · ${esc(short(c.c))}</span><b>${esc(c.n)}</b></div>`,'Тийм, би',async()=>{
-    try{await api('/api/login',{action:'login',vid:c.id});pick={king:null,queen:null};dirty=false;changing=false;toast('Тавтай морил, '+c.n+'!');sfxPick();lastJson='';await load()}
+    try{await api('/api/login',{action:'login',vid:c.id});pick={king:null,queen:null};dirty=false;changing=false;toast('Тавтай морил, '+c.n+'!');sfxPick();lastJson='';await load();$('#vote').scrollIntoView({behavior:'smooth',block:'start'})}
     catch(err){toast(err.code==='taken'?'Энэ нэрээр өөр утаснаас нэвтэрсэн байна. Админд хандана уу.':err.code==='device_used'?'Энэ утсаар '+(err.data?.name||'өөр хүн')+' нэрээр санал өгсөн байна.':'Нэвтэрч чадсангүй. Дахин оролдоно уу.')}
   });
 });
 $('#whoIn').addEventListener('click',e=>{
   if(!e.target.closest('#notMe'))return;
   ask('Гарах уу?','<div class="cfr">Буруу нэр сонгосон бол гараад өөрийн нэрээ дахин сонгоно уу.</div>','Тийм, гарах',async()=>{
-    try{await api('/api/login',{action:'logout'});pick={king:null,queen:null};dirty=false;changing=false;lastJson='';await load()}
+    try{await api('/api/login',{action:'logout'});pick={king:null,queen:null};dirty=false;changing=false;wq='';$('#whoQ').value='';lastJson='';await load();$('#vote').scrollIntoView({behavior:'smooth',block:'start'})}
     catch(err){toast(err.code==='voted'?'Санал өгсний дараа гарах боломжгүй.':'Алдаа гарлаа.')}
   });
 });
@@ -580,7 +597,7 @@ $('#pplL').addEventListener('click',e=>{
 async function adminDo(action,x,ok){try{const r=await admin(action,x);if(ok)toast(ok);lastJson='';await load();return r}catch(e){toast(e.status===401?'Нууц үг буруу байна':'Алдаа гарлаа. Дахин оролдоно уу.');throw e}}
 $('#aOpen').addEventListener('click',()=>adminDo('settings',{open:!settings.open}).catch(()=>{}));
 $('#aRev').addEventListener('click',()=>adminDo('settings',{reveal:!settings.reveal}).catch(()=>{}));
-$('#aEdit').addEventListener('click',()=>{editMode=!editMode;renderAdmin();renderVote();if(editMode)toast('Карт дээр дарж засна уу')});
+$('#aEdit').addEventListener('click',()=>{editMode=!editMode;renderAdmin();renderPages();renderVote();if(editMode)toast('Карт дээр дарж засна уу')});
 $('#aAdd').addEventListener('click',()=>openEd(null));
 $('#aReset').addEventListener('click',async()=>{
   if(!resetArm){resetArm=true;renderAdmin();setTimeout(()=>{resetArm=false;renderAdmin()},4000);return}
